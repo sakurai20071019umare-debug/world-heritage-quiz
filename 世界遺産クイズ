@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界遺産クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --dark: #0d0b08;
+  --dark2: #1a1508;
+  --dark3: #221c09;
+  --cream: #f5edd6;
+  --cream2: #d4c49a;
+  --red: #c0392b;
+  --green: #1e8449;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Serif JP', serif;
+  background: var(--dark);
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  background-image:
+    radial-gradient(ellipse at 15% 15%, rgba(201,168,76,0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(201,168,76,0.05) 0%, transparent 55%);
+}
+.app { width: 100%; max-width: 480px; padding-bottom: 40px; }
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.35s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+.logo { text-align:center; padding:32px 0 24px; }
+.logo-en { font-size:9px; letter-spacing:5px; color:var(–gold); margin-bottom:8px; display:block; }
+.logo h1 { font-size:26px; font-weight:900; line-height:1.3; }
+.logo h1 span { color:var(–gold); }
+.logo-line { width:60px; height:1px; background:var(–gold); margin:12px auto 0; opacity:0.5; }
+
+.card { background:var(–dark3); border:1px solid rgba(201,168,76,0.18); border-radius:14px; padding:20px; margin-bottom:14px; }
+.card-label { font-size:9px; letter-spacing:3px; color:var(–gold); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.card-label::after { content:’’; flex:1; height:1px; background:rgba(201,168,76,0.2); }
+
+.toggle-group { display:flex; gap:8px; flex-wrap:wrap; }
+.toggle-btn { flex:1; min-width:70px; padding:8px 4px; border:1px solid rgba(201,168,76,0.25); border-radius:8px; background:transparent; color:var(–cream2); font-family:‘Noto Serif JP’,serif; font-size:12px; cursor:pointer; transition:all 0.2s; text-align:center; line-height:1.4; }
+.toggle-btn:hover { border-color:var(–gold); color:var(–cream); }
+.toggle-btn.active { background:rgba(201,168,76,0.15); border-color:var(–gold); color:var(–gold); font-weight:700; }
+
+.btn-start { width:100%; padding:16px; background:linear-gradient(135deg,#c9a84c,#e8c97a); border:none; border-radius:12px; font-family:‘Noto Serif JP’,serif; font-size:15px; font-weight:700; color:var(–dark); cursor:pointer; letter-spacing:2px; margin-top:8px; transition:opacity 0.2s,transform 0.1s; box-shadow:0 4px 20px rgba(201,168,76,0.3); }
+.btn-start:hover { opacity:0.9; transform:translateY(-1px); }
+
+.quiz-header { display:flex; align-items:center; justify-content:space-between; padding:20px 0 16px; }
+.quiz-counter { font-size:12px; color:var(–gold); letter-spacing:1px; }
+.quiz-score-display { font-size:12px; color:var(–cream2); }
+.progress-bar { height:3px; background:rgba(255,255,255,0.1); border-radius:2px; margin-bottom:20px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(–gold),var(–gold-light)); border-radius:2px; transition:width 0.4s ease; }
+
+.type-badge { display:inline-block; font-size:9px; letter-spacing:2px; padding:3px 10px; border-radius:20px; margin-bottom:14px; border:1px solid; }
+.type-badge.knowledge-type { color:#a9cce3; border-color:rgba(169,204,227,0.4); background:rgba(169,204,227,0.08); }
+
+.question-text { font-size:16px; font-weight:700; line-height:1.7; margin-bottom:20px; color:var(–cream); }
+
+.options { display:flex; flex-direction:column; gap:10px; }
+.option-btn { width:100%; padding:14px 16px; border:1px solid rgba(201,168,76,0.2); border-radius:10px; background:rgba(255,255,255,0.03); color:var(–cream); font-family:‘Noto Serif JP’,serif; font-size:13px; text-align:left; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:12px; line-height:1.5; }
+.option-btn:hover { border-color:var(–gold); background:rgba(201,168,76,0.08); }
+.option-label { width:24px; height:24px; border-radius:50%; border:1px solid rgba(201,168,76,0.4); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(–gold); flex-shrink:0; }
+.option-btn.correct { border-color:var(–green); background:rgba(30,132,73,0.15); }
+.option-btn.correct .option-label { background:var(–green); border-color:var(–green); color:white; }
+.option-btn.wrong { border-color:var(–red); background:rgba(192,57,43,0.12); }
+.option-btn.wrong .option-label { background:var(–red); border-color:var(–red); color:white; }
+.option-btn:disabled { cursor:default; }
+
+.feedback { margin-top:16px; padding:14px 16px; border-radius:10px; font-size:13px; line-height:1.7; }
+.feedback.correct { background:rgba(30,132,73,0.15); border:1px solid rgba(30,132,73,0.4); }
+.feedback.wrong { background:rgba(192,57,43,0.12); border:1px solid rgba(192,57,43,0.35); }
+.feedback-title { font-weight:700; margin-bottom:4px; font-size:14px; }
+.feedback.correct .feedback-title { color:#58d68d; }
+.feedback.wrong .feedback-title { color:#ec7063; }
+.feedback-body { color:var(–cream2); }
+
+.btn-next { width:100%; margin-top:14px; padding:13px; background:transparent; border:1px solid var(–gold); border-radius:10px; color:var(–gold); font-family:‘Noto Serif JP’,serif; font-size:13px; cursor:pointer; letter-spacing:1px; transition:all 0.2s; display:none; }
+.btn-next:hover { background:rgba(201,168,76,0.1); }
+
+.result-hero { text-align:center; padding:32px 0 24px; }
+.result-score { font-size:72px; font-weight:900; color:var(–gold); line-height:1; }
+.result-score span { font-size:24px; color:var(–cream2); font-weight:400; }
+.result-rank { font-size:14px; letter-spacing:3px; color:var(–cream2); margin-top:8px; }
+.result-message { font-size:20px; font-weight:700; margin-top:12px; color:var(–cream); }
+.result-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0; }
+.stat-box { background:var(–dark3); border:1px solid rgba(201,168,76,0.15); border-radius:10px; padding:14px; text-align:center; }
+.stat-num { font-size:28px; font-weight:700; color:var(–gold); }
+.stat-label { font-size:10px; color:var(–cream2); margin-top:4px; letter-spacing:1px; }
+.btn-retry { width:100%; padding:15px; background:linear-gradient(135deg,#c9a84c,#e8c97a); border:none; border-radius:12px; font-family:‘Noto Serif JP’,serif; font-size:14px; font-weight:700; color:var(–dark); cursor:pointer; letter-spacing:2px; margin-top:4px; }
+.btn-back { width:100%; padding:13px; background:transparent; border:1px solid rgba(201,168,76,0.3); border-radius:12px; font-family:‘Noto Serif JP’,serif; font-size:13px; color:var(–cream2); cursor:pointer; margin-top:10px; letter-spacing:1px; }
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <!-- START SCREEN -->
+
+  <div class="screen active" id="screen-start">
+    <div class="logo">
+      <span class="logo-en">WORLD HERITAGE QUIZ</span>
+      <h1>世界遺産<br><span>検定</span>クイズ</h1>
+      <div class="logo-line"></div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-label">地域</div>
+  <div class="toggle-group" id="tg-region">
+    <button class="toggle-btn active" data-val="all">すべて</button>
+    <button class="toggle-btn" data-val="japan">日本のみ</button>
+    <button class="toggle-btn" data-val="world">海外のみ</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-label">遺産種別</div>
+  <div class="toggle-group" id="tg-type">
+    <button class="toggle-btn active" data-val="all">すべて</button>
+    <button class="toggle-btn" data-val="natural">自然遺産</button>
+    <button class="toggle-btn" data-val="cultural">文化遺産</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-label">難易度</div>
+  <div class="toggle-group" id="tg-difficulty">
+    <button class="toggle-btn active" data-val="beginner">初級<br><span style="font-size:9px;opacity:0.7">遺産の基本識別</span></button>
+    <button class="toggle-btn" data-val="intermediate">中級<br><span style="font-size:9px;opacity:0.7">登録年・特徴・理由</span></button>
+    <button class="toggle-btn" data-val="advanced">上級<br><span style="font-size:9px;opacity:0.7">人物・詳細・数値</span></button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-label">問題数</div>
+  <div class="toggle-group" id="tg-count">
+    <button class="toggle-btn active" data-val="10">10問</button>
+    <button class="toggle-btn" data-val="20">20問</button>
+    <button class="toggle-btn" data-val="30">30問</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-label">問題タイプ</div>
+  <div class="toggle-group" id="tg-qtype">
+    <button class="toggle-btn active" data-val="knowledge_to_name">知識→遺産名</button>
+    <button class="toggle-btn" data-val="name_to_knowledge">遺産名→知識</button>
+    <button class="toggle-btn" data-val="mix">ミックス</button>
+  </div>
+</div>
+
+<button class="btn-start" onclick="startQuiz()">クイズを始める</button>
+```
+
+  </div>
+
+  <!-- QUIZ SCREEN -->
+
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <span class="quiz-counter" id="quiz-counter">1 / 10</span>
+      <span class="quiz-score-display" id="quiz-score-display">正解: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div id="question-area"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+
+  <div class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="result-score" id="result-score">0<span> / 10</span></div>
+      <div class="result-rank" id="result-rank">—</div>
+      <div class="result-message" id="result-message">—</div>
+    </div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="stat-num" id="stat-correct">0</div><div class="stat-label">正解</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-wrong">0</div><div class="stat-label">不正解</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-rate">0%</div><div class="stat-label">正解率</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-time">0秒</div><div class="stat-label">所要時間</div></div>
+    </div>
+    <button class="btn-retry" onclick="retryQuiz()">もう一度挑戦</button>
+    <button class="btn-back" onclick="showStart()">設定に戻る</button>
+  </div>
+
+</div>
+<script>
+// ================================================================
+// DATA: 世界遺産データベース
+// ================================================================
+const HERITAGES = [
+  // 日本・自然遺産
+  { id:'shirakami', name:'白神山地', region:'japan', type:'natural',
+    hint:'ブナの原生林が広がる、1993年に登録された東北地方の自然遺産。',
+    questions:{
+      beginner:  { q:'ブナの原生林が有名な東北地方の世界自然遺産は？', opts:['白神山地','屋久島','知床','小笠原諸島'], ans:0 },
+      intermediate:{ q:'白神山地に生息する国の特別天然記念物の鳥は？', opts:['クマゲラ','タンチョウ','イヌワシ','ライチョウ'], ans:0 },
+      advanced:  { q:'白神山地のコアゾーンの面積として最も近いものは？', opts:['約1万7千ha','約7千ha','約3万ha','約5千ha'], ans:0 },
+    } },
+
+{ id:‘yakushima’, name:‘屋久島’, region:‘japan’, type:‘natural’,
+hint:‘樹齢7000年ともいわれる縄文杉が有名な、1993年登録の九州南方の島。’,
+questions:{
+beginner:  { q:‘縄文杉で有名な鹿児島県の世界自然遺産は？’, opts:[‘屋久島’,‘奄美大島’,‘種子島’,‘口永良部島’], ans:0 },
+intermediate:{ q:‘屋久島が世界遺産に登録された年は？’, opts:[‘1993年’,‘1995年’,‘2000年’,‘2005年’], ans:0 },
+advanced:  { q:‘屋久島の年間降水量として最も近いものは？’, opts:[‘約1万mm’,‘約3千mm’,‘約5千mm’,‘約2万mm’], ans:0 },
+} },
+
+{ id:‘shiretoko’, name:‘知床’, region:‘japan’, type:‘natural’,
+hint:‘流氷が訪れる北海道東部の半島に広がる、2005年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘北海道東部にある、流氷で有名な世界自然遺産は？’, opts:[‘知床’,‘大雪山’,‘阿寒湖’,‘洞爺湖’], ans:0 },
+intermediate:{ q:‘知床の生態系で特に有名な哺乳類は？’, opts:[‘ヒグマ’,‘エゾシカ’,‘キタキツネ’,‘エゾタヌキ’], ans:0 },
+advanced:  { q:‘知床が世界遺産で特に評価された理由は？’, opts:[‘海と陸の食物連鎖’,‘火山地形の多様性’,‘温泉の豊富さ’,‘湖沼の多さ’], ans:0 },
+} },
+
+{ id:‘ogasawara’, name:‘小笠原諸島’, region:‘japan’, type:‘natural’,
+hint:‘東京から約1000km南、「東洋のガラパゴス」と呼ばれる2011年登録の自然遺産。’,
+questions:{
+beginner:  { q:’「東洋のガラパゴス」と呼ばれる東京都の世界自然遺産は？’, opts:[‘小笠原諸島’,‘伊豆諸島’,‘奄美諸島’,‘琉球諸島’], ans:0 },
+intermediate:{ q:‘小笠原諸島が世界遺産に評価された主な理由は？’, opts:[‘固有種の多さ’,‘火山の活動’,‘珊瑚礁の美しさ’,‘渡り鳥の中継地’], ans:0 },
+advanced:  { q:‘小笠原諸島に生息する固有種のコウモリの名称は？’, opts:[‘オガサワラオオコウモリ’,‘リュウキュウコキクガシラコウモリ’,‘ユビナガコウモリ’,‘ノレンコウモリ’], ans:0 },
+} },
+
+{ id:‘amami’, name:‘奄美大島・徳之島等’, region:‘japan’, type:‘natural’,
+hint:‘アマミノクロウサギが生息する、2021年に登録された南西諸島の自然遺産。’,
+questions:{
+beginner:  { q:‘アマミノクロウサギが有名な、2021年登録の日本の自然遺産は？’, opts:[‘奄美大島・徳之島等’,‘小笠原諸島’,‘知床’,‘屋久島’], ans:0 },
+intermediate:{ q:‘この世界遺産が登録された年は？’, opts:[‘2021年’,‘2019年’,‘2023年’,‘2017年’], ans:0 },
+advanced:  { q:‘この遺産に含まれる島のうち鹿児島県に属さないのは？’, opts:[‘西表島’,‘奄美大島’,‘徳之島’,‘沖永良部島’], ans:0 },
+} },
+
+// 日本・文化遺産
+{ id:‘horyuji’, name:‘法隆寺地域の仏教建造物’, region:‘japan’, type:‘cultural’,
+hint:‘聖徳太子ゆかりの世界最古の木造建築群がある奈良の世界遺産。’,
+questions:{
+beginner:  { q:‘世界最古の木造建築がある奈良の世界遺産は？’, opts:[‘法隆寺地域の仏教建造物’,‘古都奈良の文化財’,‘古都京都の文化財’,‘紀伊山地の霊場’], ans:0 },
+intermediate:{ q:‘法隆寺が世界遺産に登録された年は？’, opts:[‘1993年’,‘1998年’,‘2004年’,‘1985年’], ans:0 },
+advanced:  { q:‘法隆寺の五重塔の高さとして最も近いものは？’, opts:[‘約32m’,‘約55m’,‘約22m’,‘約45m’], ans:0 },
+} },
+
+{ id:‘kyoto’, name:‘古都京都の文化財’, region:‘japan’, type:‘cultural’,
+hint:‘金閣寺・清水寺・龍安寺を含む千年の都、1994年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘金閣寺・清水寺・龍安寺を含む京都の世界遺産は？’, opts:[‘古都京都の文化財’,‘古都奈良の文化財’,‘法隆寺地域の仏教建造物’,‘姫路城’], ans:0 },
+intermediate:{ q:‘古都京都の文化財が登録された年は？’, opts:[‘1994年’,‘1993年’,‘1998年’,‘2000年’], ans:0 },
+advanced:  { q:‘古都京都の文化財の構成資産数は？’, opts:[‘17件’,‘12件’,‘25件’,‘8件’], ans:0 },
+} },
+
+{ id:‘himejijo’, name:‘姫路城’, region:‘japan’, type:‘cultural’,
+hint:’「白鷺城」とも呼ばれる日本初の世界遺産のひとつ、兵庫県の名城。’,
+questions:{
+beginner:  { q:’「白鷺城」の別名を持つ兵庫県の世界遺産の城は？’, opts:[‘姫路城’,‘熊本城’,‘松本城’,‘彦根城’], ans:0 },
+intermediate:{ q:‘姫路城が世界遺産に登録されたのはいつ？’, opts:[‘1993年’,‘1998年’,‘2000年’,‘1990年’], ans:0 },
+advanced:  { q:‘姫路城大天守の層数は？’, opts:[‘5層6階’,‘3層4階’,‘7層8階’,‘4層5階’], ans:0 },
+} },
+
+{ id:‘fujisan’, name:‘富士山’, region:‘japan’, type:‘cultural’,
+hint:’「信仰の対象と芸術の源泉」として2013年に登録された日本一の山。’,
+questions:{
+beginner:  { q:’「信仰の対象と芸術の源泉」として登録された日本の世界遺産は？’, opts:[‘富士山’,‘立山’,‘御嶽山’,‘白山’], ans:0 },
+intermediate:{ q:‘富士山が世界遺産として登録された分類は？’, opts:[‘文化遺産’,‘自然遺産’,‘複合遺産’,‘景観遺産’], ans:0 },
+advanced:  { q:‘富士山の世界遺産の構成資産に含まれないものは？’, opts:[‘田貫湖’,‘三保松原’,‘富士五湖’,‘富士山本宮浅間大社’], ans:0 },
+} },
+
+{ id:‘gassho’, name:‘白川郷・五箇山の合掌造り集落’, region:‘japan’, type:‘cultural’,
+hint:‘豪雪地帯に建つ急勾配の茅葺き屋根が特徴の、岐阜・富山の世界遺産。’,
+questions:{
+beginner:  { q:‘茅葺きの合掌造り集落で有名な岐阜・富山の世界遺産は？’, opts:[‘白川郷・五箇山の合掌造り集落’,‘紀伊山地の霊場’,‘古都奈良の文化財’,‘佐渡島の金山’], ans:0 },
+intermediate:{ q:‘合掌造りの屋根が急傾斜になっている主な理由は？’, opts:[‘豪雪対策’,‘風対策’,‘美観のため’,‘宗教的意味’], ans:0 },
+advanced:  { q:‘白川郷・五箇山が登録された年は？’, opts:[‘1995年’,‘1993年’,‘2000年’,‘1998年’], ans:0 },
+} },
+
+{ id:‘itsukushima’, name:‘厳島神社’, region:‘japan’, type:‘cultural’,
+hint:‘海上に建つ大鳥居で有名な、広島県宮島の1996年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘海に浮かぶ大鳥居で有名な広島県の世界遺産は？’, opts:[‘厳島神社’,‘出雲大社’,‘住吉大社’,‘伏見稲荷大社’], ans:0 },
+intermediate:{ q:‘厳島神社が世界遺産に登録された年は？’, opts:[‘1996年’,‘1993年’,‘2000年’,‘1998年’], ans:0 },
+advanced:  { q:‘現在の厳島神社社殿を整備した人物は？’, opts:[‘平清盛’,‘源頼朝’,‘徳川家康’,‘聖武天皇’], ans:0 },
+} },
+
+// 海外・自然遺産
+{ id:‘galapagos’, name:‘ガラパゴス諸島’, region:‘world’, type:‘natural’,
+hint:‘ダーウィンの進化論に影響を与えた固有種の宝庫、エクアドルの世界遺産。’,
+questions:{
+beginner:  { q:‘ダーウィンの進化論のきっかけとなったエクアドルの世界遺産は？’, opts:[‘ガラパゴス諸島’,‘アマゾン川流域’,‘マチュピチュ’,‘イグアス国立公園’], ans:0 },
+intermediate:{ q:‘ガラパゴスで特に有名な固有の爬虫類は？’, opts:[‘ゾウガメ’,‘イグアナ’,‘ウミガメ’,‘トカゲ’], ans:0 },
+advanced:  { q:‘ガラパゴス諸島が最初に世界遺産に登録されたのはいつ？’, opts:[‘1978年’,‘1985年’,‘1993年’,‘2000年’], ans:0 },
+} },
+
+{ id:‘serengeti’, name:‘セレンゲティ国立公園’, region:‘world’, type:‘natural’,
+hint:‘ヌーの大移動で有名なタンザニアのサバンナの世界遺産。’,
+questions:{
+beginner:  { q:‘ヌーの大移動で有名なタンザニアの世界自然遺産は？’, opts:[‘セレンゲティ国立公園’,‘クルーガー国立公園’,‘ンゴロンゴロ保全地域’,‘キリマンジャロ国立公園’], ans:0 },
+intermediate:{ q:‘セレンゲティのヌーの大移動の目的は？’, opts:[‘水と草を求めて’,‘繁殖のため’,‘捕食者を避けるため’,‘気温変化のため’], ans:0 },
+advanced:  { q:‘セレンゲティ国立公園の面積として最も近いものは？’, opts:[‘約1万5千km²’,‘約3千km²’,‘約8万km²’,‘約5万km²’], ans:0 },
+} },
+
+{ id:‘greatbarrierreef’, name:‘グレート・バリア・リーフ’, region:‘world’, type:‘natural’,
+hint:‘世界最大のサンゴ礁地帯、オーストラリア北東部の世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大のサンゴ礁があるオーストラリアの世界遺産は？’, opts:[‘グレート・バリア・リーフ’,‘カカドゥ国立公園’,‘ウルル・カタ・ジュタ’,‘フレーザー島’], ans:0 },
+intermediate:{ q:‘グレートバリアリーフが直面している最大の環境問題は？’, opts:[‘温暖化による白化現象’,‘大型台風’,‘石油汚染’,‘外来種の侵入’], ans:0 },
+advanced:  { q:‘グレートバリアリーフに生息するサンゴの種類は約何種？’, opts:[‘約400種’,‘約50種’,‘約100種’,‘約1000種’], ans:0 },
+} },
+
+{ id:‘grandcanyon’, name:‘グランド・キャニオン国立公園’, region:‘world’, type:‘natural’,
+hint:‘コロラド川が刻んだ大峡谷、アメリカ・アリゾナ州の世界遺産。’,
+questions:{
+beginner:  { q:‘コロラド川が刻んだ大峡谷で有名なアメリカの世界遺産は？’, opts:[‘グランド・キャニオン国立公園’,‘イエローストーン国立公園’,‘ヨセミテ国立公園’,‘エバーグレーズ国立公園’], ans:0 },
+intermediate:{ q:‘グランドキャニオンの最深部の深さとして最も近いものは？’, opts:[‘約1600m’,‘約500m’,‘約3000m’,‘約800m’], ans:0 },
+advanced:  { q:‘グランドキャニオンの地層で最古のものは何億年前か？’, opts:[‘約20億年前’,‘約5億年前’,‘約1億年前’,‘約50億年前’], ans:0 },
+} },
+
+{ id:‘amazon’, name:‘アマゾンの熱帯雨林保護区群’, region:‘world’, type:‘natural’,
+hint:’「地球の肺」とも呼ばれるブラジルの巨大な熱帯雨林の世界遺産。’,
+questions:{
+beginner:  { q:’「地球の肺」とも呼ばれるブラジルの世界自然遺産は？’, opts:[‘アマゾンの熱帯雨林保護区群’,‘パンタナール自然保護区’,‘イグアス国立公園’,‘セラード保護地区’], ans:0 },
+intermediate:{ q:‘アマゾン川の全長として最も近いものは？’, opts:[‘約6500km’,‘約3000km’,‘約9000km’,‘約4500km’], ans:0 },
+advanced:  { q:‘アマゾンに生息する世界最大の淡水魚は？’, opts:[‘ピラルク’,‘ピラニア’,‘デンキウナギ’,‘アロワナ’], ans:0 },
+} },
+
+// 海外・文化遺産
+{ id:‘pyramids’, name:‘メンフィスとその墓地遺跡’, region:‘world’, type:‘cultural’,
+hint:‘古代エジプトのピラミッドとスフィンクスが立ち並ぶ世界最古の世界遺産。’,
+questions:{
+beginner:  { q:‘エジプトにあるピラミッドとスフィンクスの世界遺産は？’, opts:[‘メンフィスとその墓地遺跡’,‘アブ・シンベル神殿’,‘ルクソール神殿’,‘カルナック神殿’], ans:0 },
+intermediate:{ q:‘ギザの大ピラミッドを建てたファラオは？’, opts:[‘クフ王’,‘ツタンカーメン’,‘ラムセス2世’,‘アメンホテプ3世’], ans:0 },
+advanced:  { q:‘クフ王のピラミッドの現在の高さとして最も近いものは？’, opts:[‘約138m’,‘約200m’,‘約80m’,‘約165m’], ans:0 },
+} },
+
+{ id:‘tajmahal’, name:‘タージ・マハル’, region:‘world’, type:‘cultural’,
+hint:‘愛する妃のためにムガル皇帝が建てたインドの白大理石の霊廟。’,
+questions:{
+beginner:  { q:‘ムガル帝国の皇帝が妃のために建てたインドの世界遺産は？’, opts:[‘タージ・マハル’,‘アジャンター石窟群’,‘エローラ石窟群’,‘カジュラホの建造物群’], ans:0 },
+intermediate:{ q:‘タージ・マハルを建設したムガル皇帝は？’, opts:[‘シャー・ジャハーン’,‘アクバル大帝’,‘オーランゼーブ’,‘フマーユーン’], ans:0 },
+advanced:  { q:‘タージ・マハルの建設にかかった年月は？’, opts:[‘約22年’,‘約5年’,‘約50年’,‘約10年’], ans:0 },
+} },
+
+{ id:‘colosseum’, name:‘ローマの歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘コロッセオやフォロ・ロマーノを含む「永遠の都」の世界遺産。’,
+questions:{
+beginner:  { q:‘コロッセオがある「永遠の都」の世界遺産は？’, opts:[‘ローマの歴史地区’,‘ナポリ歴史地区’,‘フィレンツェ歴史地区’,‘ヴェネツィアとその潟’], ans:0 },
+intermediate:{ q:‘コロッセオが完成したのはいつ頃？’, opts:[‘80年頃’,‘150年頃’,‘50年頃’,‘200年頃’], ans:0 },
+advanced:  { q:‘コロッセオが収容できた観客数として最も近いものは？’, opts:[‘約5万〜8万人’,‘約1万人’,‘約20万人’,‘約3万人’], ans:0 },
+} },
+
+{ id:‘machupicchu’, name:‘マチュピチュの歴史保護区’, region:‘world’, type:‘cultural’,
+hint:‘標高2400mの山頂に建つ「空中都市」、ペルーの世界遺産。’,
+questions:{
+beginner:  { q:‘アンデス山脈の山頂に建つ「空中都市」のペルーの世界遺産は？’, opts:[‘マチュピチュの歴史保護区’,‘ナスカの地上絵’,‘クスコの市街’,‘チャン・チャン考古地区’], ans:0 },
+intermediate:{ q:‘マチュピチュを築いた文明は？’, opts:[‘インカ文明’,‘マヤ文明’,‘アステカ文明’,‘モチェ文明’], ans:0 },
+advanced:  { q:‘マチュピチュが西洋人に再発見されたのはいつ？’, opts:[‘1911年’,‘1850年’,‘1930年’,‘1970年’], ans:0 },
+} },
+
+{ id:‘angkor’, name:‘アンコールの遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘クメール王朝の王都跡でアンコール・ワットを含むカンボジアの世界遺産。’,
+questions:{
+beginner:  { q:‘アンコール・ワットがあるカンボジアの世界遺産は？’, opts:[‘アンコールの遺跡群’,‘バガンの仏教遺跡’,‘ボロブドゥール寺院’,‘アユタヤの歴史都市’], ans:0 },
+intermediate:{ q:‘アンコール・ワットを建設したクメール王は？’, opts:[‘スーリヤヴァルマン2世’,‘ジャヤヴァルマン7世’,‘インドラヴァルマン1世’,‘ラジェンドラヴァルマン’], ans:0 },
+advanced:  { q:‘アンコール・ワットは何を祀るために建てられたか？’, opts:[‘ヴィシュヌ神’,‘シヴァ神’,‘ブラフマー神’,‘インドラ神’], ans:0 },
+} },
+
+{ id:‘greatwall’, name:‘万里の長城’, region:‘world’, type:‘cultural’,
+hint:‘中国の北方を守るために築かれた全長2万km超の城壁の世界遺産。’,
+questions:{
+beginner:  { q:‘中国の北に築かれた全長2万kmを超える世界遺産は？’, opts:[‘万里の長城’,‘秦の始皇帝陵’,‘故宮’,‘頤和園’], ans:0 },
+intermediate:{ q:‘万里の長城を大規模に整備した王朝は？’, opts:[‘明’,‘秦’,‘漢’,‘清’], ans:0 },
+advanced:  { q:‘現存する万里の長城の大部分が築かれた時代は？’, opts:[‘明代’,‘秦代’,‘漢代’,‘清代’], ans:0 },
+} },
+
+{ id:‘acropolis’, name:‘アテネのアクロポリス’, region:‘world’, type:‘cultural’,
+hint:‘パルテノン神殿を頂く古代ギリシャ文明の象徴的な世界遺産。’,
+questions:{
+beginner:  { q:‘パルテノン神殿がある古代ギリシャの世界遺産は？’, opts:[‘アテネのアクロポリス’,‘デルフィの考古遺跡’,‘オリンピアの考古遺跡’,‘エピダウロスの考古遺跡’], ans:0 },
+intermediate:{ q:‘パルテノン神殿が祀る神は？’, opts:[‘アテナ’,‘アフロディーテ’,‘アルテミス’,‘ヘラ’], ans:0 },
+advanced:  { q:‘パルテノン神殿が建設されたのはいつ頃？’, opts:[‘紀元前5世紀’,‘紀元前3世紀’,‘紀元前8世紀’,‘紀元1世紀’], ans:0 },
+} },
+
+{ id:‘versailles’, name:‘ヴェルサイユの宮殿と庭園’, region:‘world’, type:‘cultural’,
+hint:‘鏡の回廊で有名なフランスの絢爛豪華な宮殿の世界遺産。’,
+questions:{
+beginner:  { q:’「鏡の回廊」で有名なフランスの宮殿の世界遺産は？’, opts:[‘ヴェルサイユの宮殿と庭園’,‘ルーヴル宮殿’,‘シャンボール城’,‘フォンテーヌブロー宮殿’], ans:0 },
+intermediate:{ q:‘ヴェルサイユ宮殿を造らせたフランス王は？’, opts:[‘ルイ14世’,‘ルイ16世’,‘ナポレオン1世’,‘アンリ4世’], ans:0 },
+advanced:  { q:‘鏡の回廊の鏡の枚数は？’, opts:[‘357枚’,‘100枚’,‘500枚’,‘200枚’], ans:0 },
+} },
+,
+
+// ========== 追加遺産 ==========
+// 日本・文化遺産追加
+{ id:‘nara’, name:‘古都奈良の文化財’, region:‘japan’, type:‘cultural’,
+hint:‘東大寺の大仏や春日大社など8つの資産からなる1998年登録の奈良の世界遺産。’,
+questions:{
+beginner:  { q:‘東大寺の大仏や春日大社を含む奈良の世界遺産は？’, opts:[‘古都奈良の文化財’,‘古都京都の文化財’,‘法隆寺地域の仏教建造物’,‘紀伊山地の霊場’], ans:0 },
+intermediate:{ q:‘古都奈良の文化財が登録された年は？’, opts:[‘1998年’,‘1993年’,‘1994年’,‘2000年’], ans:0 },
+advanced:  { q:‘古都奈良の文化財の構成資産数は？’, opts:[‘8件’,‘5件’,‘12件’,‘17件’], ans:0 },
+}},
+{ id:‘nikko’, name:‘日光の社寺’, region:‘japan’, type:‘cultural’,
+hint:‘東照宮など徳川家康ゆかりの豪華絢爛な社寺群が集まる栃木県の世界遺産。’,
+questions:{
+beginner:  { q:‘徳川家康を祀る東照宮がある栃木県の世界遺産は？’, opts:[‘日光の社寺’,‘富士山’,‘姫路城’,‘古都京都の文化財’], ans:0 },
+intermediate:{ q:‘日光東照宮の「見ざる・聞かざる・言わざる」の三猿が彫られている場所は？’, opts:[‘神厩舎’,‘唐門’,‘陽明門’,‘御本殿’], ans:0 },
+advanced:  { q:‘日光の社寺が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘1998年’,‘2004年’], ans:0 },
+}},
+{ id:‘ryukyu’, name:‘琉球王国のグスク及び関連遺産群’, region:‘japan’, type:‘cultural’,
+hint:‘首里城跡など沖縄の琉球王国時代の城跡群からなる2000年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘首里城跡を含む沖縄の世界遺産は？’, opts:[‘琉球王国のグスク及び関連遺産群’,‘奄美大島・徳之島等’,‘小笠原諸島’,‘法隆寺地域の仏教建造物’], ans:0 },
+intermediate:{ q:‘グスクとは何を意味するか？’, opts:[‘城・聖域’,‘市場’,‘港’,‘神社’], ans:0 },
+advanced:  { q:‘琉球王国のグスク及び関連遺産群の登録年は？’, opts:[‘2000年’,‘1998年’,‘2004年’,‘1993年’], ans:0 },
+}},
+{ id:‘kii’, name:‘紀伊山地の霊場と参詣道’, region:‘japan’, type:‘cultural’,
+hint:‘熊野三山・高野山・吉野など三つの霊場と参詣道からなる2004年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘熊野三山や高野山を含む和歌山・奈良・三重の世界遺産は？’, opts:[‘紀伊山地の霊場と参詣道’,‘古都奈良の文化財’,‘古都京都の文化財’,‘日光の社寺’], ans:0 },
+intermediate:{ q:‘紀伊山地の霊場と参詣道に含まれない霊場は？’, opts:[‘比叡山延暦寺’,‘熊野三山’,‘高野山’,‘吉野・大峯’], ans:0 },
+advanced:  { q:‘紀伊山地の霊場と参詣道が登録された年は？’, opts:[‘2004年’,‘2000年’,‘1998年’,‘2007年’], ans:0 },
+}},
+{ id:‘iwami’, name:‘石見銀山遺跡とその文化的景観’, region:‘japan’, type:‘cultural’,
+hint:‘かつて世界最大級の銀産出量を誇った、島根県の2007年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘かつて世界最大級の銀山だった島根県の世界遺産は？’, opts:[‘石見銀山遺跡とその文化的景観’,‘佐渡島の金山’,‘日光の社寺’,‘富士山’], ans:0 },
+intermediate:{ q:‘石見銀山で産出された銀が主に輸出された地域は？’, opts:[‘中国・朝鮮’,‘ヨーロッパ’,‘東南アジア’,‘南米’], ans:0 },
+advanced:  { q:‘石見銀山が最盛期を迎えたのはいつ頃？’, opts:[‘16〜17世紀’,‘14〜15世紀’,‘18〜19世紀’,‘12〜13世紀’], ans:0 },
+}},
+{ id:‘hiraizumi’, name:‘平泉の文化遺産’, region:‘japan’, type:‘cultural’,
+hint:‘金色堂で有名な中尊寺など、奥州藤原氏の栄華を伝える岩手県の世界遺産。’,
+questions:{
+beginner:  { q:‘金色堂で有名な中尊寺がある岩手県の世界遺産は？’, opts:[‘平泉の文化遺産’,‘日光の社寺’,‘古都奈良の文化財’,‘古都京都の文化財’], ans:0 },
+intermediate:{ q:‘平泉を栄えさせた一族は？’, opts:[‘奥州藤原氏’,‘源氏’,‘平氏’,‘徳川氏’], ans:0 },
+advanced:  { q:‘平泉の文化遺産が世界遺産に登録された年は？’, opts:[‘2011年’,‘2007年’,‘2004年’,‘2015年’], ans:0 },
+}},
+{ id:‘tomioka’, name:‘富岡製糸場と絹産業遺産群’, region:‘japan’, type:‘cultural’,
+hint:‘明治政府が設立した日本初の本格的機械製糸工場、群馬県の2014年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘明治時代の製糸工場で有名な群馬県の世界遺産は？’, opts:[‘富岡製糸場と絹産業遺産群’,‘石見銀山遺跡’,‘平泉の文化遺産’,‘明治日本の産業革命遺産’], ans:0 },
+intermediate:{ q:‘富岡製糸場が設立されたのはいつ？’, opts:[‘1872年’,‘1868年’,‘1890年’,‘1905年’], ans:0 },
+advanced:  { q:‘富岡製糸場の設計に携わったフランス人技師は？’, opts:[‘ポール・ブリュナ’,‘ヴェルニー’,‘ロエスレル’,‘モレル’], ans:0 },
+}},
+{ id:‘meiji’, name:‘明治日本の産業革命遺産’, region:‘japan’, type:‘cultural’,
+hint:‘端島（軍艦島）など九州・山口を中心とした近代化遺産群の2015年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘軍艦島（端島）を含む九州・山口の世界遺産は？’, opts:[‘明治日本の産業革命遺産’,‘富岡製糸場と絹産業遺産群’,‘石見銀山遺跡’,‘平泉の文化遺産’], ans:0 },
+intermediate:{ q:‘軍艦島の正式名称は？’, opts:[‘端島’,‘池島’,‘高島’,‘伊王島’], ans:0 },
+advanced:  { q:‘明治日本の産業革命遺産の構成資産数は？’, opts:[‘23件’,‘15件’,‘8件’,‘30件’], ans:0 },
+}},
+{ id:‘le_corbusier’, name:‘ル・コルビュジエの建築作品群’, region:‘japan’, type:‘cultural’,
+hint:‘日本では国立西洋美術館が含まれる、フランスの建築家の作品群の世界遺産。’,
+questions:{
+beginner:  { q:‘上野公園にある国立西洋美術館が含まれる世界遺産は？’, opts:[‘ル・コルビュジエの建築作品群’,‘明治日本の産業革命遺産’,‘富岡製糸場と絹産業遺産群’,‘平泉の文化遺産’], ans:0 },
+intermediate:{ q:‘ル・コルビュジエはどこの国の建築家？’, opts:[‘フランス（スイス生まれ）’,‘ドイツ’,‘イタリア’,‘アメリカ’], ans:0 },
+advanced:  { q:‘ル・コルビュジエの建築作品群が登録された年は？’, opts:[‘2016年’,‘2014年’,‘2011年’,‘2019年’], ans:0 },
+}},
+{ id:‘okinoshima’, name:’「神宿る島」宗像・沖ノ島と関連遺産群’, region:‘japan’, type:‘cultural’,
+hint:‘女人禁制の孤島・沖ノ島を中心とした福岡県の2017年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘女人禁制の孤島・沖ノ島が含まれる福岡県の世界遺産は？’, opts:[’「神宿る島」宗像・沖ノ島と関連遺産群’,‘明治日本の産業革命遺産’,‘富岡製糸場と絹産業遺産群’,‘平泉の文化遺産’], ans:0 },
+intermediate:{ q:‘沖ノ島で禁止されていることは？’, opts:[‘女性の上陸・島の物の持ち出し’,‘釣り・キャンプ’,‘写真撮影・宿泊’,‘全て正しい’], ans:0 },
+advanced:  { q:‘沖ノ島の祭祀が始まったとされるのはいつ頃？’, opts:[‘4〜9世紀’,‘1〜3世紀’,‘10〜12世紀’,‘14〜16世紀’], ans:0 },
+}},
+{ id:‘nagasaki’, name:‘長崎と天草地方の潜伏キリシタン関連遺産’, region:‘japan’, type:‘cultural’,
+hint:‘禁教令下に信仰を守り続けた人々の歴史を伝える、2018年登録の長崎・熊本の世界遺産。’,
+questions:{
+beginner:  { q:‘潜伏キリシタンの歴史を伝える長崎・熊本の世界遺産は？’, opts:[‘長崎と天草地方の潜伏キリシタン関連遺産’,‘明治日本の産業革命遺産’,’「神宿る島」宗像・沖ノ島と関連遺産群’,‘平泉の文化遺産’], ans:0 },
+intermediate:{ q:‘江戸時代のキリスト教禁教令で信者が行ったことは？’, opts:[‘仏教や神道に偽装して信仰を続けた’,‘海外に逃亡した’,‘公に宣教した’,‘全員棄教した’], ans:0 },
+advanced:  { q:‘この遺産が登録された年は？’, opts:[‘2018年’,‘2017年’,‘2015年’,‘2019年’], ans:0 },
+}},
+{ id:‘mozu_furuichi’, name:‘百舌鳥・古市古墳群’, region:‘japan’, type:‘cultural’,
+hint:‘仁徳天皇陵（大仙陵古墳）を含む、大阪府の2019年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘仁徳天皇陵（大仙陵古墳）を含む大阪府の世界遺産は？’, opts:[‘百舌鳥・古市古墳群’,‘飛鳥・藤原の宮都とその関連資産群’,‘古都奈良の文化財’,‘古都京都の文化財’], ans:0 },
+intermediate:{ q:‘大仙陵古墳の形状は？’, opts:[‘前方後円墳’,‘円墳’,‘方墳’,‘前方後方墳’], ans:0 },
+advanced:  { q:‘百舌鳥・古市古墳群に含まれる古墳の数は？’, opts:[‘49基’,‘100基’,‘25基’,‘200基’], ans:0 },
+}},
+{ id:‘sado’, name:‘佐渡島の金山’, region:‘japan’, type:‘cultural’,
+hint:‘江戸幕府の財政を支えた金鉱山で有名な、新潟県の2024年登録の世界遺産。’,
+questions:{
+beginner:  { q:‘江戸時代に幕府の財政を支えた新潟県の金山の世界遺産は？’, opts:[‘佐渡島の金山’,‘石見銀山遺跡’,‘富岡製糸場と絹産業遺産群’,‘明治日本の産業革命遺産’], ans:0 },
+intermediate:{ q:‘佐渡島の金山で有名な採掘坑道の名称は？’, opts:[‘道遊の割戸’,‘間歩’,‘南沢疏水道’,‘大切坑’], ans:0 },
+advanced:  { q:‘佐渡島の金山が最盛期を迎えたのはいつ頃？’, opts:[‘江戸時代初期’,‘明治時代’,‘鎌倉時代’,‘昭和時代’], ans:0 },
+}},
+
+// 海外・文化遺産追加
+{ id:‘stonehenge’, name:‘ストーンヘンジ、エーヴベリーと関連する遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘巨大な立石が円形に並ぶ、イギリスの先史時代の謎多き世界遺産。’,
+questions:{
+beginner:  { q:‘巨石が円形に並ぶイギリスの先史時代の世界遺産は？’, opts:[‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘スコッツニー城’,‘エジンバラ旧市街’,‘バース市街’], ans:0 },
+intermediate:{ q:‘ストーンヘンジの石は何のために配置されたとされるか？’, opts:[‘天体観測・暦’,‘墓地’,‘神殿’,‘市場’], ans:0 },
+advanced:  { q:‘ストーンヘンジが造られ始めたのはいつ頃？’, opts:[‘約5000年前’,‘約2000年前’,‘約8000年前’,‘約1000年前’], ans:0 },
+}},
+{ id:‘alhambra’, name:‘アルハンブラ宮殿、ヘネラリーフェ、アルバイシン地区’, region:‘world’, type:‘cultural’,
+hint:‘イスラム建築の傑作として名高い、スペイン・グラナダの世界遺産。’,
+questions:{
+beginner:  { q:‘イスラム建築の傑作として有名なスペインの宮殿の世界遺産は？’, opts:[‘アルハンブラ宮殿、ヘネラリーフェ、アルバイシン地区’,‘サグラダ・ファミリア’,‘コルドバ歴史地区’,‘セビリャの大聖堂’], ans:0 },
+intermediate:{ q:‘アルハンブラ宮殿を造ったのはどの民族・王朝？’, opts:[‘ナスル朝（イスラム）’,‘カスティーリャ王国’,‘ローマ帝国’,‘ビザンツ帝国’], ans:0 },
+advanced:  { q:‘アルハンブラ宮殿の「ライオンの中庭」にあるライオン像の数は？’, opts:[‘12頭’,‘8頭’,‘24頭’,‘4頭’], ans:0 },
+}},
+{ id:‘sagrada’, name:‘アントニ・ガウディの作品群’, region:‘world’, type:‘cultural’,
+hint:‘サグラダ・ファミリアなどガウディの独創的な建築が集まるスペインの世界遺産。’,
+questions:{
+beginner:  { q:‘サグラダ・ファミリアを含むスペインの世界遺産は？’, opts:[‘アントニ・ガウディの作品群’,‘アルハンブラ宮殿、ヘネラリーフェ、アルバイシン地区’,‘コルドバ歴史地区’,‘セビリャの大聖堂’], ans:0 },
+intermediate:{ q:‘サグラダ・ファミリアの建設が始まったのはいつ？’, opts:[‘1882年’,‘1900年’,‘1860年’,‘1920年’], ans:0 },
+advanced:  { q:‘サグラダ・ファミリアが完成予定とされるのはいつ頃？’, opts:[‘2026年頃’,‘2050年頃’,‘2030年頃’,‘すでに完成している’], ans:0 },
+}},
+{ id:‘auschwitz’, name:‘アウシュヴィッツ・ビルケナウ ナチスドイツの強制・絶滅収容所’, region:‘world’, type:‘cultural’,
+hint:‘第二次世界大戦中にナチスドイツが建設した、ポーランドの負の遺産。’,
+questions:{
+beginner:  { q:‘ナチスドイツの強制収容所として有名なポーランドの世界遺産は？’, opts:[‘アウシュヴィッツ・ビルケナウ ナチスドイツの強制・絶滅収容所’,‘ワルシャワ歴史地区’,‘クラクフ歴史地区’,‘ヴィエリチカ岩塩坑’], ans:0 },
+intermediate:{ q:‘アウシュヴィッツで犠牲になった人数として最も近いとされるのは？’, opts:[‘約110〜150万人’,‘約5万人’,‘約500万人’,‘約20万人’], ans:0 },
+advanced:  { q:‘アウシュヴィッツが解放されたのはいつ？’, opts:[‘1945年1月’,‘1944年6月’,‘1945年5月’,‘1943年9月’], ans:0 },
+}},
+{ id:‘forbidden_city’, name:‘北京と瀋陽の明・清朝の皇宮群’, region:‘world’, type:‘cultural’,
+hint:‘故宮（紫禁城）を含む、中国の明・清時代の宮殿の世界遺産。’,
+questions:{
+beginner:  { q:‘故宮（紫禁城）を含む中国の世界遺産は？’, opts:[‘北京と瀋陽の明・清朝の皇宮群’,‘万里の長城’,‘秦始皇陵及び兵馬俑坑’,‘頤和園’], ans:0 },
+intermediate:{ q:‘故宮に含まれる部屋数として有名な数字は？’, opts:[‘9999室’,‘5000室’,‘3000室’,‘7777室’], ans:0 },
+advanced:  { q:‘故宮（紫禁城）の建設が始まったのはいつ？’, opts:[‘1406年’,‘1280年’,‘1644年’,‘1368年’], ans:0 },
+}},
+{ id:‘terracotta’, name:‘秦始皇陵及び兵馬俑坑’, region:‘world’, type:‘cultural’,
+hint:‘8000体以上の等身大の兵士像が並ぶ、中国・陝西省の世界遺産。’,
+questions:{
+beginner:  { q:‘等身大の兵士の陶器像が8000体以上並ぶ中国の世界遺産は？’, opts:[‘秦始皇陵及び兵馬俑坑’,‘北京と瀋陽の明・清朝の皇宮群’,‘万里の長城’,‘敦煌莫高窟’], ans:0 },
+intermediate:{ q:‘兵馬俑を作らせた皇帝は？’, opts:[‘秦の始皇帝’,‘漢の武帝’,‘唐の太宗’,‘宋の太祖’], ans:0 },
+advanced:  { q:‘兵馬俑が発見されたのはいつ？’, opts:[‘1974年’,‘1950年’,‘1990年’,‘1920年’], ans:0 },
+}},
+{ id:‘borobudur’, name:‘ボロブドゥール寺院遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘世界最大の仏教遺跡として知られる、インドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大の仏教遺跡があるインドネシアの世界遺産は？’, opts:[‘ボロブドゥール寺院遺跡群’,‘アンコールの遺跡群’,‘アユタヤの歴史都市’,‘バガンの仏教遺跡’], ans:0 },
+intermediate:{ q:‘ボロブドゥールが建設されたのはいつ頃？’, opts:[‘8〜9世紀’,‘5〜6世紀’,‘12〜13世紀’,‘14〜15世紀’], ans:0 },
+advanced:  { q:‘ボロブドゥールの仏塔（ストゥーパ）の数は？’, opts:[‘72基’,‘100基’,‘36基’,‘144基’], ans:0 },
+}},
+{ id:‘petra’, name:‘ペトラ’, region:‘world’, type:‘cultural’,
+hint:‘岩を直接削って造られた古代都市、ヨルダンの「バラ色の都市」。’,
+questions:{
+beginner:  { q:‘岩を削って造られた「バラ色の都市」と呼ばれるヨルダンの世界遺産は？’, opts:[‘ペトラ’,‘ジェラシュ’,‘ウム・アル＝ラサース’,‘クサイル・アムラ’], ans:0 },
+intermediate:{ q:‘ペトラを築いたのはどの民族・王国？’, opts:[‘ナバテア王国’,‘ローマ帝国’,‘ビザンツ帝国’,‘アラブ人’], ans:0 },
+advanced:  { q:‘ペトラの代表的な建造物「エル・ハズネ」は何として使われたか？’, opts:[‘墓廟’,‘神殿’,‘宮殿’,‘市場’], ans:0 },
+}},
+{ id:‘dubai’, name:‘アル・アイン：文化的遺跡群、庭園、およびオアシス’, region:‘world’, type:‘cultural’,
+hint:‘砂漠の中のオアシス都市として知られる、UAE・アル・アインの世界遺産。’,
+questions:{
+beginner:  { q:‘砂漠の中のオアシス都市として知られるUAEの世界遺産は？’, opts:[‘アル・アイン：文化的遺跡群、庭園、およびオアシス’,‘ドバイ旧市街’,‘アブダビ歴史地区’,‘シャルジャ旧市街’], ans:0 },
+intermediate:{ q:‘アル・アインのオアシスの灌漑システムの名称は？’, opts:[‘ファラジ’,‘カナート’,‘アケドゥクト’,‘カレーズ’], ans:0 },
+advanced:  { q:‘アル・アインが世界遺産に登録された年は？’, opts:[‘2011年’,‘2005年’,‘2015年’,‘2019年’], ans:0 },
+}},
+{ id:‘venice’, name:‘ヴェネツィアとその潟’, region:‘world’, type:‘cultural’,
+hint:‘水上に浮かぶ街として世界的に有名な、イタリアの世界遺産。’,
+questions:{
+beginner:  { q:‘運河と島々からなる水上都市のイタリアの世界遺産は？’, opts:[‘ヴェネツィアとその潟’,‘ローマの歴史地区’,‘フィレンツェ歴史地区’,‘ナポリ歴史地区’], ans:0 },
+intermediate:{ q:‘ヴェネツィアの代表的な移動手段は？’, opts:[‘ゴンドラ・ヴァポレット’,‘馬車’,‘自転車’,‘ケーブルカー’], ans:0 },
+advanced:  { q:‘ヴェネツィアとその潟が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1980年’,‘1995年’], ans:0 },
+}},
+{ id:‘florence’, name:‘フィレンツェ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘ルネサンス発祥の地として名高い、ウフィツィ美術館などがあるイタリアの世界遺産。’,
+questions:{
+beginner:  { q:‘ルネサンス発祥の地として有名なイタリアの世界遺産は？’, opts:[‘フィレンツェ歴史地区’,‘ローマの歴史地区’,‘ヴェネツィアとその潟’,‘ナポリ歴史地区’], ans:0 },
+intermediate:{ q:‘フィレンツェを支配し、ルネサンスを支援した一族は？’, opts:[‘メディチ家’,‘ルネサンス家’,‘スフォルツァ家’,‘ヴィスコンティ家’], ans:0 },
+advanced:  { q:‘ウフィツィ美術館に所蔵されるボッティチェリの代表作は？’, opts:[‘ヴィーナスの誕生’,‘最後の晩餐’,‘モナ・リザ’,‘ダビデ像’], ans:0 },
+}},
+{ id:‘pompeii’, name:‘ポンペイ、エルコラーノ及びトッレ・アンヌンツィアータの考古地区’, region:‘world’, type:‘cultural’,
+hint:‘ヴェスヴィオ火山の噴火で埋没した古代都市、イタリアの世界遺産。’,
+questions:{
+beginner:  { q:‘火山の噴火で埋没した古代都市ポンペイがあるイタリアの世界遺産は？’, opts:[‘ポンペイ、エルコラーノ及びトッレ・アンヌンツィアータの考古地区’,‘ローマの歴史地区’,‘フィレンツェ歴史地区’,‘ナポリ歴史地区’], ans:0 },
+intermediate:{ q:‘ポンペイを埋没させた火山は？’, opts:[‘ヴェスヴィオ山’,‘エトナ山’,‘ストロンボリ山’,‘ヴルカノ島’], ans:0 },
+advanced:  { q:‘ポンペイが埋没したのはいつ？’, opts:[‘79年’,‘410年’,‘55年’,‘200年’], ans:0 },
+}},
+{ id:‘prairie’, name:‘グランド・プレーリー’, region:‘world’, type:‘cultural’,
+hint:‘北米先住民の文化を伝えるカナダの草原地帯の世界遺産。’,
+questions:{
+beginner:  { q:‘北米先住民の文化を伝えるカナダの草原の世界遺産は？’, opts:[‘グランド・プレーリー’,‘バンフ国立公園’,‘ケベック旧市街’,‘ルーネンバーグ旧市街’], ans:0 },
+intermediate:{ q:‘グランドプレーリーで行われた先住民の主な生業は？’, opts:[‘バッファロー狩り’,‘農耕’,‘漁業’,‘交易’], ans:0 },
+advanced:  { q:‘グランドプレーリーが登録された年は？’, opts:[‘1981年’,‘1995年’,‘2000年’,‘1975年’], ans:0 },
+}},
+
+// 海外・自然遺産追加
+{ id:‘yellowstone’, name:‘イエローストーン国立公園’, region:‘world’, type:‘natural’,
+hint:‘オールド・フェイスフルなど多数の間欠泉がある、アメリカ初の国立公園。’,
+questions:{
+beginner:  { q:‘間欠泉「オールド・フェイスフル」で有名なアメリカの世界遺産は？’, opts:[‘イエローストーン国立公園’,‘グランド・キャニオン国立公園’,‘ヨセミテ国立公園’,‘エバーグレーズ国立公園’], ans:0 },
+intermediate:{ q:‘イエローストーンはアメリカ何番目の国立公園？’, opts:[‘1番目’,‘3番目’,‘5番目’,‘10番目’], ans:0 },
+advanced:  { q:‘イエローストーンの大部分が位置する州は？’, opts:[‘ワイオミング州’,‘モンタナ州’,‘アイダホ州’,‘コロラド州’], ans:0 },
+}},
+{ id:‘everest’, name:‘サガルマータ国立公園’, region:‘world’, type:‘natural’,
+hint:‘世界最高峰エベレスト（サガルマータ）を含むネパールの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最高峰エベレストを含むネパールの世界遺産は？’, opts:[‘サガルマータ国立公園’,‘チトワン国立公園’,‘ランタン国立公園’,‘マカル・バルン国立公園’], ans:0 },
+intermediate:{ q:‘エベレストの標高として最も近いものは？’, opts:[‘8849m’,‘7500m’,‘9000m’,‘8000m’], ans:0 },
+advanced:  { q:‘エベレストの「サガルマータ」とはどの言語での名称？’, opts:[‘ネパール語’,‘チベット語’,‘ヒンディー語’,‘英語’], ans:0 },
+}},
+{ id:‘victoria’, name:‘モシ・オア・トゥニャ（ヴィクトリアの滝）’, region:‘world’, type:‘natural’,
+hint:’「雷鳴のとどろく水煙」を意味する世界最大級の滝、ザンビア・ジンバブエの世界遺産。’,
+questions:{
+beginner:  { q:‘アフリカのザンビア・ジンバブエにある世界最大級の滝の世界遺産は？’, opts:[‘モシ・オア・トゥニャ（ヴィクトリアの滝）’,‘イグアス国立公園’,‘ナイアガラの滝’,‘エンジェルフォール’], ans:0 },
+intermediate:{ q:‘ヴィクトリアの滝を命名したヨーロッパ人探検家は？’, opts:[‘デイヴィッド・リヴィングストン’,‘ヘンリー・スタンリー’,‘ムンゴ・パーク’,‘ジョン・スピーク’], ans:0 },
+advanced:  { q:‘ヴィクトリアの滝の幅として最も近いものは？’, opts:[‘約1700m’,‘約500m’,‘約3000m’,‘約800m’], ans:0 },
+}},
+{ id:‘iguazu’, name:‘イグアス国立公園（アルゼンチン・ブラジル）’, region:‘world’, type:‘natural’,
+hint:’「悪魔の喉笛」で有名な、南米アルゼンチン・ブラジルにまたがる世界遺産の大瀑布。’,
+questions:{
+beginner:  { q:’「悪魔の喉笛」で有名な南米の世界遺産の滝は？’, opts:[‘イグアス国立公園（アルゼンチン・ブラジル）’,‘モシ・オア・トゥニャ（ヴィクトリアの滝）’,‘グランド・キャニオン国立公園’,‘アマゾンの熱帯雨林保護区群’], ans:0 },
+intermediate:{ q:‘イグアスの滝の滝の数として最も近いものは？’, opts:[‘275滝’,‘100滝’,‘500滝’,‘50滝’], ans:0 },
+advanced:  { q:‘ルーズベルト大統領夫人が「哀れな私のナイアガラ」と言ったとされる滝はどれ？’, opts:[‘イグアスの滝’,‘ヴィクトリアの滝’,‘ナイアガラの滝’,‘エンジェルフォール’], ans:0 },
+}},
+{ id:‘komodo’, name:‘コモド国立公園’, region:‘world’, type:‘natural’,
+hint:‘世界最大のトカゲ・コモドドラゴンが生息するインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大のトカゲ・コモドドラゴンが生息するインドネシアの世界遺産は？’, opts:[‘コモド国立公園’,‘ロレンツ国立公園’,‘ウジュン・クロン国立公園’,‘バリ島の文化的景観’], ans:0 },
+intermediate:{ q:‘コモドドラゴンの体長として最も近いものは？’, opts:[‘最大約3m’,‘最大約1m’,‘最大約5m’,‘最大約2m’], ans:0 },
+advanced:  { q:‘コモドドラゴンが獲物を仕留める主な方法は？’, opts:[‘細菌・毒を含む唾液で弱らせる’,‘猛毒の噛みつき’,‘締め付け’,‘集団で追い詰める’], ans:0 },
+}},
+{ id:‘kilimanjaro’, name:‘キリマンジャロ国立公園’, region:‘world’, type:‘natural’,
+hint:‘アフリカ大陸最高峰キリマンジャロ（5895m）を擁するタンザニアの世界遺産。’,
+questions:{
+beginner:  { q:‘アフリカ最高峰キリマンジャロがあるタンザニアの世界遺産は？’, opts:[‘キリマンジャロ国立公園’,‘セレンゲティ国立公園’,‘ンゴロンゴロ保全地域’,‘タランギレ国立公園’], ans:0 },
+intermediate:{ q:‘キリマンジャロの標高として最も近いものは？’, opts:[‘5895m’,‘4000m’,‘6500m’,‘5000m’], ans:0 },
+advanced:  { q:‘キリマンジャロの山頂の名称は？’, opts:[‘ウフル・ピーク’,‘ギルマンズ・ポイント’,‘ハンス・マイヤー・ピーク’,‘キボ’], ans:0 },
+}},
+{ id:‘ngorongoro’, name:‘ンゴロンゴロ保全地域’, region:‘world’, type:‘natural’,
+hint:‘世界最大のカルデラ（火口）に多様な野生動物が生息するタンザニアの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大のカルデラに野生動物が生息するタンザニアの世界遺産は？’, opts:[‘ンゴロンゴロ保全地域’,‘セレンゲティ国立公園’,‘キリマンジャロ国立公園’,‘タランギレ国立公園’], ans:0 },
+intermediate:{ q:‘ンゴロンゴロカルデラの直径として最も近いものは？’, opts:[‘約20km’,‘約5km’,‘約50km’,‘約100km’], ans:0 },
+advanced:  { q:‘ンゴロンゴロに生息する絶滅危惧種のサイは？’, opts:[‘クロサイ’,‘シロサイ’,‘インドサイ’,‘スマトラサイ’], ans:0 },
+}},
+{ id:‘fjord’, name:‘ウェスト・ノルウェーのフィヨルド群’, region:‘world’, type:‘natural’,
+hint:‘ガイランゲルフィヨルドとネーロイフィヨルドからなるノルウェーの世界遺産。’,
+questions:{
+beginner:  { q:‘ガイランゲルフィヨルドを含むノルウェーの世界遺産は？’, opts:[‘ウェスト・ノルウェーのフィヨルド群’,‘スカンジナビア半島自然公園’,‘ラップランドの自然遺産’,‘アルタのロック・アート’], ans:0 },
+intermediate:{ q:‘フィヨルドはどのようにして形成されたか？’, opts:[‘氷河による侵食’,‘川の侵食’,‘地殻変動’,‘火山活動’], ans:0 },
+advanced:  { q:‘ガイランゲルフィヨルドの長さとして最も近いものは？’, opts:[‘約15km’,‘約5km’,‘約50km’,‘約100km’], ans:0 },
+}},
+{ id:‘yosemite’, name:‘ヨセミテ国立公園’, region:‘world’, type:‘natural’,
+hint:‘エル・キャピタンやハーフドームで有名な、アメリカ・カリフォルニア州の世界遺産。’,
+questions:{
+beginner:  { q:‘エル・キャピタンやハーフドームで有名なアメリカの世界遺産は？’, opts:[‘ヨセミテ国立公園’,‘イエローストーン国立公園’,‘グランド・キャニオン国立公園’,‘エバーグレーズ国立公園’], ans:0 },
+intermediate:{ q:‘ヨセミテ国立公園が位置するアメリカの州は？’, opts:[‘カリフォルニア州’,‘ネバダ州’,‘アリゾナ州’,‘コロラド州’], ans:0 },
+advanced:  { q:‘ヨセミテの自然保護に尽力した自然保護家は？’, opts:[‘ジョン・ミューア’,‘セオドア・ルーズベルト’,‘ジョン・マイア’,‘アルド・レオポルド’], ans:0 },
+}},
+{ id:‘sundarbans’, name:‘スンダルバンス国立公園’, region:‘world’, type:‘natural’,
+hint:‘世界最大のマングローブ林とベンガルトラが有名な、インド・バングラデシュの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大のマングローブ林がある、インドの世界遺産は？’, opts:[‘スンダルバンス国立公園’,‘カジランガ国立公園’,‘マナス野生生物保護区’,‘ケオラデオ国立公園’], ans:0 },
+intermediate:{ q:‘スンダルバンスに生息する大型ネコ科動物は？’, opts:[‘ベンガルトラ’,‘ライオン’,‘ヒョウ’,‘スノーレパード’], ans:0 },
+advanced:  { q:‘スンダルバンスとはどういう意味か？’, opts:[‘美しい森’,‘大きな川’,‘虎の地’,‘塩の湿地’], ans:0 },
+}},,
+
+// ========== バッチ2 ==========
+{ id:‘uluru’, name:‘ウルル・カタ・ジュタ国立公園’, region:‘world’, type:‘natural’,
+hint:‘先住民アボリジニの聖地である巨大な一枚岩ウルルがあるオーストラリアの世界遺産。’,
+questions:{
+beginner:  { q:‘アボリジニの聖地・巨大な一枚岩ウルルがあるオーストラリアの世界遺産は？’, opts:[‘ウルル・カタ・ジュタ国立公園’,‘グレート・バリア・リーフ’,‘カカドゥ国立公園’,‘フレーザー島’], ans:0 },
+intermediate:{ q:‘ウルルのかつての別名は？’, opts:[‘エアーズロック’,‘デビルズマーブル’,‘ブルーマウンテン’,‘キングスキャニオン’], ans:0 },
+advanced:  { q:‘ウルルの高さとして最も近いものは？’, opts:[‘約348m’,‘約100m’,‘約600m’,‘約200m’], ans:0 },
+}},
+{ id:‘kakadu’, name:‘カカドゥ国立公園’, region:‘world’, type:‘natural’,
+hint:‘先住民の岩絵と豊かな生態系を持つオーストラリア北部の世界遺産。’,
+questions:{
+beginner:  { q:‘オーストラリア北部にある先住民の岩絵で有名な世界遺産は？’, opts:[‘カカドゥ国立公園’,‘ウルル・カタ・ジュタ国立公園’,‘グレート・バリア・リーフ’,‘フレーザー島’], ans:0 },
+intermediate:{ q:‘カカドゥで見られる岩絵はいつ頃から描かれているか？’, opts:[‘約2万年前から’,‘約5千年前から’,‘約1万年前から’,‘約5万年前から’], ans:0 },
+advanced:  { q:‘カカドゥが自然遺産と文化遺産の両方に登録された理由は？’, opts:[‘先住民文化と生物多様性の両方が評価された’,‘政治的配慮’,‘面積が大きいため’,‘火山と森林があるため’], ans:0 },
+}},
+{ id:‘tasmania’, name:‘タスマニア原生地域’, region:‘world’, type:‘natural’,
+hint:‘オーストラリア最南端の島に広がる、手つかずの自然が残る世界遺産。’,
+questions:{
+beginner:  { q:‘オーストラリア南部の島に広がる原生的な自然の世界遺産は？’, opts:[‘タスマニア原生地域’,‘グレート・バリア・リーフ’,‘カカドゥ国立公園’,‘ウルル・カタ・ジュタ国立公園’], ans:0 },
+intermediate:{ q:‘タスマニアデビルはどんな動物か？’, opts:[‘肉食の有袋類’,‘草食の有袋類’,‘齧歯類’,‘爬虫類’], ans:0 },
+advanced:  { q:‘タスマニア原生地域の面積として最も近いものは？’, opts:[‘約138万ha’,‘約50万ha’,‘約300万ha’,‘約20万ha’], ans:0 },
+}},
+{ id:‘jiuzhaigou’, name:‘九寨溝の渓谷の景観と歴史地域’, region:‘world’, type:‘natural’,
+hint:‘青・緑・エメラルドと色が変わる神秘的な湖沼群が連なる中国・四川省の世界遺産。’,
+questions:{
+beginner:  { q:‘エメラルド色の湖沼が美しい中国・四川省の世界遺産は？’, opts:[‘九寨溝の渓谷の景観と歴史地域’,‘黄龍の景観地域’,‘武陵源の景観と歴史地域’,‘三江並流の保護地域’], ans:0 },
+intermediate:{ q:‘九寨溝の湖が色鮮やかな理由は？’, opts:[‘炭酸カルシウムの沈殿による’,‘藻類の繁殖による’,‘鉱物成分による’,‘光の屈折による’], ans:0 },
+advanced:  { q:‘九寨溝が世界遺産に登録された年は？’, opts:[‘1992年’,‘1988年’,‘2000年’,‘1996年’], ans:0 },
+}},
+{ id:‘zhangjiajie’, name:‘武陵源の景観と歴史地域’, region:‘world’, type:‘natural’,
+hint:‘映画「アバター」のモデルになったとも言われる奇岩群がそびえる中国の世界遺産。’,
+questions:{
+beginner:  { q:‘映画「アバター」のモデルとされる奇岩群がある中国の世界遺産は？’, opts:[‘武陵源の景観と歴史地域’,‘九寨溝の渓谷の景観と歴史地域’,‘黄山’,‘泰山’], ans:0 },
+intermediate:{ q:‘武陵源の岩柱はどのようにして形成されたか？’, opts:[‘砂岩の侵食’,‘火山活動’,‘氷河の侵食’,‘石灰岩の溶食’], ans:0 },
+advanced:  { q:‘武陵源が世界遺産に登録された年は？’, opts:[‘1992年’,‘1996年’,‘2000年’,‘1988年’], ans:0 },
+}},
+{ id:‘huangshan’, name:‘黄山’, region:‘world’, type:‘natural’,
+hint:‘奇岩・雲海・松で有名な「天下第一の奇山」、中国・安徽省の世界遺産。’,
+questions:{
+beginner:  { q:‘奇岩と雲海で有名な「天下第一の奇山」と称される中国の世界遺産は？’, opts:[‘黄山’,‘泰山’,‘武陵源の景観と歴史地域’,‘九寨溝の渓谷の景観と歴史地域’], ans:0 },
+intermediate:{ q:‘黄山に自生する、独特の形の松の名称は？’, opts:[‘黄山松’,‘五葉松’,‘赤松’,‘黒松’], ans:0 },
+advanced:  { q:‘黄山が世界遺産に登録された年は？’, opts:[‘1990年’,‘1992年’,‘1986年’,‘1995年’], ans:0 },
+}},
+{ id:‘cappadocia’, name:‘ギョレメ国立公園とカッパドキアの岩窟群’, region:‘world’, type:‘cultural’,
+hint:‘妖精の煙突と呼ばれるキノコ型の奇岩と岩窟教会で有名なトルコの世界遺産。’,
+questions:{
+beginner:  { q:’「妖精の煙突」と呼ばれるキノコ型の奇岩で有名なトルコの世界遺産は？’, opts:[‘ギョレメ国立公園とカッパドキアの岩窟群’,‘イスタンブールの歴史地区’,‘トロイの考古遺跡’,‘ネムルト・ダーとその周辺’], ans:0 },
+intermediate:{ q:‘カッパドキアの奇岩はどのようにして形成されたか？’, opts:[‘火山灰と溶岩の侵食’,‘石灰岩の溶食’,‘砂岩の侵食’,‘氷河の侵食’], ans:0 },
+advanced:  { q:‘カッパドキアの地下都市の中で最大規模のものは？’, opts:[‘デリンクユ’,‘カイマクル’,‘オズコナック’,‘マジホユック’], ans:0 },
+}},
+{ id:‘istanbul’, name:‘イスタンブールの歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘アジアとヨーロッパの接点に位置し、アヤ・ソフィアやトプカプ宮殿があるトルコの世界遺産。’,
+questions:{
+beginner:  { q:‘アヤ・ソフィアやトプカプ宮殿があるトルコの世界遺産は？’, opts:[‘イスタンブールの歴史地区’,‘アンカラ歴史地区’,‘ギョレメ国立公園とカッパドキアの岩窟群’,‘トロイの考古遺跡’], ans:0 },
+intermediate:{ q:‘アヤ・ソフィアはもともと何として建てられたか？’, opts:[‘キリスト教の大聖堂’,‘イスラム教のモスク’,‘宮殿’,‘市場’], ans:0 },
+advanced:  { q:‘イスタンブールの旧名（ビザンツ・ローマ時代の名称）は？’, opts:[‘コンスタンティノープル’,‘ビザンティウム’,‘アンティオキア’,‘エフェソス’], ans:0 },
+}},
+{ id:‘ephesus’, name:‘エフェソス’, region:‘world’, type:‘cultural’,
+hint:‘古代世界七不思議のひとつ、アルテミス神殿跡があるトルコの古代都市遺跡の世界遺産。’,
+questions:{
+beginner:  { q:‘古代世界七不思議のアルテミス神殿跡があるトルコの世界遺産は？’, opts:[‘エフェソス’,‘イスタンブールの歴史地区’,‘トロイの考古遺跡’,‘ギョレメ国立公園とカッパドキアの岩窟群’], ans:0 },
+intermediate:{ q:‘エフェソスで有名な古代の図書館は？’, opts:[‘ケルスス図書館’,‘アレクサンドリア図書館’,‘アテネ図書館’,‘ローマ図書館’], ans:0 },
+advanced:  { q:‘エフェソスが世界遺産に登録された年は？’, opts:[‘2015年’,‘2010年’,‘2005年’,‘2019年’], ans:0 },
+}},
+{ id:‘jerusalem’, name:‘エルサレムの旧市街とその城壁群’, region:‘world’, type:‘cultural’,
+hint:‘ユダヤ教・キリスト教・イスラム教の三宗教の聖地が集まる中東の世界遺産。’,
+questions:{
+beginner:  { q:‘三大宗教（ユダヤ・キリスト・イスラム）の聖地が集まる世界遺産は？’, opts:[‘エルサレムの旧市街とその城壁群’,‘メッカ’,‘バチカン市国’,‘アテネのアクロポリス’], ans:0 },
+intermediate:{ q:‘イスラム教の聖地として、エルサレムにある黄金のドームを持つ建物は？’, opts:[‘岩のドーム’,‘アル・アクサー・モスク’,‘嘆きの壁’,‘聖墳墓教会’], ans:0 },
+advanced:  { q:‘エルサレムをヨルダンが管理者として申請したのはなぜ？’, opts:[‘イスラエルとパレスチナが管轄権で対立しているため’,‘ヨルダン王国が所有しているため’,‘国連の決定による’,‘歴史的な条約による’], ans:0 },
+}},
+{ id:‘palmyra’, name:‘パルミラの遺跡’, region:‘world’, type:‘cultural’,
+hint:‘シルクロードの交易で栄えた「砂漠の真珠」と呼ばれるシリアの世界遺産。’,
+questions:{
+beginner:  { q:’「砂漠の真珠」と呼ばれるシリアのシルクロード交易都市の世界遺産は？’, opts:[‘パルミラの遺跡’,‘ペトラ’,‘ジェラシュ’,‘ボスラの旧市街と城塞’], ans:0 },
+intermediate:{ q:‘パルミラを支配した女王は？’, opts:[‘ゼノビア’,‘クレオパトラ’,‘ネフェルティティ’,‘ハトシェプスト’], ans:0 },
+advanced:  { q:‘パルミラが最盛期を迎えたのはいつ頃？’, opts:[‘3世紀’,‘1世紀’,‘5世紀’,‘7世紀’], ans:0 },
+}},
+{ id:‘sahara’, name:‘アイル山地とテネレ自然保護区’, region:‘world’, type:‘natural’,
+hint:‘サハラ砂漠の中に広がる、岩山と砂漠のコントラストが美しいニジェールの世界遺産。’,
+questions:{
+beginner:  { q:‘サハラ砂漠の中に岩山と砂漠が広がるニジェールの世界遺産は？’, opts:[‘アイル山地とテネレ自然保護区’,‘サハラのアハガル国立公園’,‘ジャッベレン国立公園’,‘ニジェール川内陸三角州’], ans:0 },
+intermediate:{ q:‘テネレ砂漠はどのような地形で有名か？’, opts:[‘砂丘が広大に広がるエルグ’,‘岩石砂漠のハマダ’,‘礫砂漠のレグ’,‘塩原のショット’], ans:0 },
+advanced:  { q:‘アイル山地とテネレ自然保護区の面積として最も近いものは？’, opts:[‘約770万ha’,‘約100万ha’,‘約1500万ha’,‘約300万ha’], ans:0 },
+}},
+{ id:‘alps’, name:‘スイスアルプス ユングフラウ-アレッチュ’, region:‘world’, type:‘natural’,
+hint:‘ヨーロッパ最長の氷河・アレッチュ氷河を含むスイスの世界遺産。’,
+questions:{
+beginner:  { q:‘ヨーロッパ最長の氷河アレッチュ氷河があるスイスの世界遺産は？’, opts:[‘スイスアルプス ユングフラウ-アレッチュ’,‘モンブラン山域’,‘マッターホルン山域’,‘ドロミーティ’], ans:0 },
+intermediate:{ q:‘アレッチュ氷河の長さとして最も近いものは？’, opts:[‘約23km’,‘約10km’,‘約50km’,‘約5km’], ans:0 },
+advanced:  { q:‘この遺産が登録された年は？’, opts:[‘2001年’,‘1995年’,‘2007年’,‘2010年’], ans:0 },
+}},
+{ id:‘dolomites’, name:‘ドロミーティ’, region:‘world’, type:‘natural’,
+hint:‘切り立った岩山が連なるイタリア北部・アルプスの絶景の世界遺産。’,
+questions:{
+beginner:  { q:‘切り立った岩山が連なるイタリア北部アルプスの世界遺産は？’, opts:[‘ドロミーティ’,‘スイスアルプス ユングフラウ-アレッチュ’,‘ピレネー山脈のモン・ペルデュ’,‘コーカサス西部’], ans:0 },
+intermediate:{ q:‘ドロミーティの岩山が特徴的な白い色を持つ理由は？’, opts:[‘白雲岩（ドロマイト）で形成されているため’,‘雪が積もるため’,‘石灰岩が多いため’,‘花崗岩の色のため’], ans:0 },
+advanced:  { q:‘ドロミーティが世界遺産に登録された年は？’, opts:[‘2009年’,‘2001年’,‘2005年’,‘2013年’], ans:0 },
+}},
+{ id:‘komodo2’, name:‘コモド国立公園（再掲）’, region:‘world’, type:‘natural’,
+hint:‘世界最大のトカゲ・コモドドラゴンが生息するインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘インドネシアの世界遺産でコモドドラゴンが有名なのは？’, opts:[‘コモド国立公園’,‘ロレンツ国立公園’,‘ウジュン・クロン国立公園’,‘スマトラの熱帯雨林遺産’], ans:0 },
+intermediate:{ q:‘コモドドラゴンの唾液に含まれる危険なものは？’, opts:[‘細菌・毒腺’,‘神経毒’,‘溶血毒’,‘麻痺毒’], ans:0 },
+advanced:  { q:‘コモドドラゴンが生息するコモド島が属する群島は？’, opts:[‘スンダ列島’,‘マルク諸島’,‘バンダ諸島’,‘スラウェシ島’], ans:0 },
+}},
+{ id:‘antarctica’, name:‘南極の各国基地周辺地域’, region:‘world’, type:‘natural’,
+hint:‘世界の共有財産として保護される地球最南端の大陸の自然環境。’,
+questions:{
+beginner:  { q:‘地球最南端の大陸で多くの国が研究基地を持つ地域は？’, opts:[‘南極’,‘北極’,‘グリーンランド’,‘パタゴニア’], ans:0 },
+intermediate:{ q:‘南極条約が締結された年は？’, opts:[‘1959年’,‘1945年’,‘1970年’,‘1980年’], ans:0 },
+advanced:  { q:‘南極大陸の氷床の平均厚さとして最も近いものは？’, opts:[‘約2000m’,‘約500m’,‘約5000m’,‘約100m’], ans:0 },
+}},
+{ id:‘wadi_rum’, name:‘ワディ・ラム保護地域’, region:‘world’, type:‘cultural’,
+hint:’「月の谷」と呼ばれる奇岩と砂漠が広がるヨルダンの世界遺産。’,
+questions:{
+beginner:  { q:’「月の谷」と呼ばれる奇岩と赤い砂漠が広がるヨルダンの世界遺産は？’, opts:[‘ワディ・ラム保護地域’,‘ペトラ’,‘アル・アイン’,‘ジェラシュ’], ans:0 },
+intermediate:{ q:‘ワディ・ラムと深い縁がある第一次世界大戦の人物は？’, opts:[‘アラビアのロレンス’,‘T.E.ロレンス（同一人物）’,‘チャーチル’,‘アレンビー将軍’], ans:0 },
+advanced:  { q:‘ワディ・ラムが世界遺産に登録された年は？’, opts:[‘2011年’,‘2007年’,‘2015年’,‘2000年’], ans:0 },
+}},
+{ id:‘timbuktu’, name:‘ティンブクトゥ’, region:‘world’, type:‘cultural’,
+hint:‘サハラ交易の要衝として栄えたイスラム学問の中心地、マリの世界遺産。’,
+questions:{
+beginner:  { q:‘サハラ交易の要衝でイスラム学問の中心地だったマリの世界遺産は？’, opts:[‘ティンブクトゥ’,‘ジェンネの旧市街’,‘アスキア王廟’,‘バンジャガラの断崖’], ans:0 },
+intermediate:{ q:‘ティンブクトゥが「謎の都市」と呼ばれた理由は？’, opts:[‘ヨーロッパ人にとって到達が困難な場所だったため’,‘地図に載っていなかったため’,‘砂漠に隠れているため’,‘存在を秘密にしていたため’], ans:0 },
+advanced:  { q:‘ティンブクトゥが最盛期を迎えたのはいつ頃？’, opts:[‘15〜16世紀’,‘10〜11世紀’,‘18〜19世紀’,‘7〜8世紀’], ans:0 },
+}},
+{ id:‘lascaux’, name:‘ヴェゼール渓谷の先史的景観と装飾洞窟群’, region:‘world’, type:‘cultural’,
+hint:‘約1万7000年前に描かれた洞窟壁画で有名な、フランス南西部の世界遺産。’,
+questions:{
+beginner:  { q:‘約1万7000年前の洞窟壁画で有名なフランスの世界遺産は？’, opts:[‘ヴェゼール渓谷の先史的景観と装飾洞窟群’,‘ヴェルサイユの宮殿と庭園’,‘モン・サン・ミシェルとその湾’,‘カルカッソンヌ歴史城塞都市’], ans:0 },
+intermediate:{ q:‘ラスコー洞窟の壁画が描かれたのはいつ頃？’, opts:[‘約1万7000年前’,‘約5000年前’,‘約3万年前’,‘約1000年前’], ans:0 },
+advanced:  { q:‘ラスコー洞窟が一般公開を中止した理由は？’, opts:[‘観光客の呼気による藻類・カビの発生’,‘崩落の危険’,‘遺産保護のため’,‘研究のため’], ans:0 },
+}},
+{ id:‘mont_saint_michel’, name:‘モン・サン・ミシェルとその湾’, region:‘world’, type:‘cultural’,
+hint:‘干潮時のみ陸続きになる岩山に建つ修道院で有名な、フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘潮の満ち引きで陸続きになる岩山の修道院があるフランスの世界遺産は？’, opts:[‘モン・サン・ミシェルとその湾’,‘ヴェルサイユの宮殿と庭園’,‘ヴェゼール渓谷の先史的景観と装飾洞窟群’,‘カルカッソンヌ歴史城塞都市’], ans:0 },
+intermediate:{ q:‘モン・サン・ミシェルの「サン・ミシェル」とは誰のことか？’, opts:[‘大天使ミカエル’,‘聖ペテロ’,‘聖パウロ’,‘聖ルカ’], ans:0 },
+advanced:  { q:‘モン・サン・ミシェルが世界遺産に登録された年は？’, opts:[‘1979年’,‘1985年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘sagarmatha’, name:‘サガルマータ国立公園’, region:‘world’, type:‘natural’,
+hint:‘世界最高峰エベレスト（サガルマータ）とシェルパの文化を守るネパールの世界遺産。’,
+questions:{
+beginner:  { q:‘エベレストを含むネパールの世界遺産国立公園は？’, opts:[‘サガルマータ国立公園’,‘チトワン国立公園’,‘ランタン国立公園’,‘バルディア国立公園’], ans:0 },
+intermediate:{ q:‘エベレストをチベット語で何と呼ぶか？’, opts:[‘チョモランマ’,‘サガルマータ’,‘ジョモルンマ’,‘デオサグール’], ans:0 },
+advanced:  { q:‘エベレスト初登頂に成功したのはいつ？’, opts:[‘1953年’,‘1948年’,‘1960年’,‘1965年’], ans:0 },
+}},
+{ id:‘goree’, name:‘ゴレ島’, region:‘world’, type:‘cultural’,
+hint:‘大西洋奴隷貿易の拠点として使われた歴史を持つセネガルの島の世界遺産。’,
+questions:{
+beginner:  { q:‘奴隷貿易の歴史を持つセネガル沖の島の世界遺産は？’, opts:[‘ゴレ島’,‘ザンジバル島’,‘ロベン島’,‘モサンビーク島’], ans:0 },
+intermediate:{ q:‘ゴレ島が奴隷貿易の拠点となった時代は？’, opts:[‘15〜19世紀’,‘11〜13世紀’,‘古代ローマ時代’,‘20世紀’], ans:0 },
+advanced:  { q:‘ゴレ島が世界遺産に登録された年は？’, opts:[‘1978年’,‘1985年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘robben’, name:‘ロベン島’, region:‘world’, type:‘cultural’,
+hint:‘ネルソン・マンデラが収監された刑務所があった、南アフリカの世界遺産。’,
+questions:{
+beginner:  { q:‘ネルソン・マンデラが収監されていた刑務所がある南アフリカの世界遺産は？’, opts:[‘ロベン島’,‘ゴレ島’,‘ザンジバル島’,‘モサンビーク島’], ans:0 },
+intermediate:{ q:‘マンデラが収監された主な理由は？’, opts:[‘アパルトヘイトへの抵抗活動’,‘暴力犯罪’,‘スパイ活動’,‘政治クーデター’], ans:0 },
+advanced:  { q:‘マンデラがロベン島に収監されていた期間として最も近いのは？’, opts:[‘約18年’,‘約5年’,‘約30年’,‘約10年’], ans:0 },
+}},
+{ id:‘edinburgh’, name:‘エジンバラの旧市街と新市街’, region:‘world’, type:‘cultural’,
+hint:‘中世の城と近代的な計画都市が共存するスコットランドの首都の世界遺産。’,
+questions:{
+beginner:  { q:‘スコットランドの首都で、エジンバラ城がある世界遺産は？’, opts:[‘エジンバラの旧市街と新市街’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘バース市街’,‘ロンドン塔’], ans:0 },
+intermediate:{ q:‘エジンバラ城は何の上に建っているか？’, opts:[‘火山岩（キャッスルロック）’,‘丘’,‘崖’,‘人工の台地’], ans:0 },
+advanced:  { q:‘エジンバラが世界遺産に登録された年は？’, opts:[‘1995年’,‘1987年’,‘2000年’,‘1993年’], ans:0 },
+}},
+{ id:‘bath’, name:‘バース市街’, region:‘world’, type:‘cultural’,
+hint:‘古代ローマ時代の温泉施設と18世紀のジョージアン建築が融合するイギリスの世界遺産。’,
+questions:{
+beginner:  { q:‘古代ローマの温泉遺跡とジョージアン建築で有名なイギリスの世界遺産は？’, opts:[‘バース市街’,‘エジンバラの旧市街と新市街’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘ロンドン塔’], ans:0 },
+intermediate:{ q:‘バースの地名の由来は？’, opts:[‘ローマ時代の浴場（Bath）’,‘川の名前’,‘丘の名前’,‘王の名前’], ans:0 },
+advanced:  { q:‘バース市街が世界遺産に登録された年は？’, opts:[‘1987年’,‘1995年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘prague’, name:‘プラハ歴史地区’, region:‘world’, type:‘cultural’,
+hint:’「黄金の都」「百塔の都」と呼ばれる中世の街並みが残るチェコの世界遺産。’,
+questions:{
+beginner:  { q:’「百塔の都」と呼ばれる中世の街並みが残るチェコの世界遺産は？’, opts:[‘プラハ歴史地区’,‘ブルノ歴史地区’,‘チェスキー・クルムロフ歴史地区’,‘テルチ歴史地区’], ans:0 },
+intermediate:{ q:‘プラハに現存するヨーロッパ最大の城は？’, opts:[‘プラハ城’,‘ブラティスラヴァ城’,‘クロムニェジーシュ城’,‘シュピルベルク城’], ans:0 },
+advanced:  { q:‘プラハ歴史地区が世界遺産に登録された年は？’, opts:[‘1992年’,‘1987年’,‘1996年’,‘2000年’], ans:0 },
+}},
+{ id:‘vienna’, name:‘ウィーン歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘シェーンブルン宮殿やウィーン国立歌劇場など音楽と芸術の都オーストリアの世界遺産。’,
+questions:{
+beginner:  { q:‘シェーンブルン宮殿がある「音楽の都」オーストリアの世界遺産は？’, opts:[‘ウィーン歴史地区’,‘ザルツブルク市街の歴史地区’,‘グラーツ歴史地区’,‘インスブルック歴史地区’], ans:0 },
+intermediate:{ q:‘ウィーンと縁が深い作曲家でないのは？’, opts:[‘バッハ’,‘モーツァルト’,‘ベートーヴェン’,‘シューベルト’], ans:0 },
+advanced:  { q:‘ウィーン歴史地区が危機遺産に一時指定された理由は？’, opts:[‘高層ビル建設計画’,‘洪水被害’,‘都市開発による景観破壊’,‘戦争の影響’], ans:0 },
+}},
+{ id:‘dubrovnik’, name:‘ドゥブロヴニク旧市街’, region:‘world’, type:‘cultural’,
+hint:‘アドリア海の真珠と呼ばれる城壁に囲まれた旧市街、クロアチアの世界遺産。’,
+questions:{
+beginner:  { q:’「アドリア海の真珠」と呼ばれる城壁の旧市街があるクロアチアの世界遺産は？’, opts:[‘ドゥブロヴニク旧市街’,‘スプリットの歴史的建造物とディオクレティアヌス宮殿’,‘プリトヴィツェ湖群国立公園’,‘コルチュラ旧市街’], ans:0 },
+intermediate:{ q:‘ドゥブロヴニクの旧市街を囲む城壁の長さとして最も近いものは？’, opts:[‘約2km’,‘約500m’,‘約5km’,‘約10km’], ans:0 },
+advanced:  { q:‘ドゥブロヴニクが世界遺産に登録された年は？’, opts:[‘1979年’,‘1991年’,‘1985年’,‘1993年’], ans:0 },
+}},
+{ id:‘plitvice’, name:‘プリトヴィツェ湖群国立公園’, region:‘world’, type:‘natural’,
+hint:‘16の湖が滝でつながる神秘的な景観が広がるクロアチアの世界遺産。’,
+questions:{
+beginner:  { q:‘16の湖が滝でつながる神秘的な景観のクロアチアの世界遺産は？’, opts:[‘プリトヴィツェ湖群国立公園’,‘ドゥブロヴニク旧市街’,‘スプリットの歴史的建造物とディオクレティアヌス宮殿’,‘ブリユニ国立公園’], ans:0 },
+intermediate:{ q:‘プリトヴィツェの湖の色が美しい理由は？’, opts:[‘石灰岩地形による炭酸カルシウムの沈殿’,‘藻類の繁殖’,‘鉱物成分’,‘光の屈折’], ans:0 },
+advanced:  { q:‘プリトヴィツェ湖群国立公園が世界遺産に登録された年は？’, opts:[‘1979年’,‘1985年’,‘1991年’,‘1995年’], ans:0 },
+}},
+{ id:‘bagan’, name:‘バガンの仏教建造物群’, region:‘world’, type:‘cultural’,
+hint:‘2000以上の仏塔が平原に広がるミャンマーの世界遺産。’,
+questions:{
+beginner:  { q:‘2000以上の仏塔が平原に点在するミャンマーの世界遺産は？’, opts:[‘バガンの仏教建造物群’,‘ボロブドゥール寺院遺跡群’,‘アンコールの遺跡群’,‘アユタヤの歴史都市’], ans:0 },
+intermediate:{ q:‘バガンが最盛期を迎えたのはいつ頃？’, opts:[‘11〜13世紀’,‘7〜9世紀’,‘14〜16世紀’,‘4〜6世紀’], ans:0 },
+advanced:  { q:‘バガンが世界遺産に登録された年は？’, opts:[‘2019年’,‘2010年’,‘2015年’,‘2005年’], ans:0 },
+}},
+{ id:‘ayutthaya’, name:‘アユタヤの歴史都市と関連する歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘タイ王朝の古都で、多数の仏塔と仏像が残るタイの世界遺産。’,
+questions:{
+beginner:  { q:‘タイ王朝の古都で仏塔と仏像が残るタイの世界遺産は？’, opts:[‘アユタヤの歴史都市と関連する歴史地区’,‘バガンの仏教建造物群’,‘アンコールの遺跡群’,‘ボロブドゥール寺院遺跡群’], ans:0 },
+intermediate:{ q:‘アユタヤ王朝はどの国に滅ぼされたか？’, opts:[‘ビルマ（ミャンマー）’,‘中国’,‘ベトナム’,‘カンボジア’], ans:0 },
+advanced:  { q:‘アユタヤが世界遺産に登録された年は？’, opts:[‘1991年’,‘1985年’,‘1998年’,‘2000年’], ans:0 },
+}},
+{ id:‘sukhothai’, name:‘古都スコータイと関連する歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘タイ最初の王朝・スコータイ王朝の遺跡群があるタイの世界遺産。’,
+questions:{
+beginner:  { q:‘タイ最初の王朝の遺跡群があるタイの世界遺産は？’, opts:[‘古都スコータイと関連する歴史地区’,‘アユタヤの歴史都市と関連する歴史地区’,‘バガンの仏教建造物群’,‘アンコールの遺跡群’], ans:0 },
+intermediate:{ q:‘スコータイ王朝が成立したのはいつ頃？’, opts:[‘13世紀’,‘10世紀’,‘15世紀’,‘7世紀’], ans:0 },
+advanced:  { q:‘スコータイ王朝で有名な王・ラームカムヘーンが発明したとされるものは？’, opts:[‘タイ文字’,‘タイ料理’,‘仏教建築様式’,‘タイ語の文法’], ans:0 },
+}},
+{ id:‘halong’, name:‘ハロン湾’, region:‘world’, type:‘natural’,
+hint:‘海面から突き出す数千の奇岩と島々が連なるベトナムの世界遺産。’,
+questions:{
+beginner:  { q:‘海面から突き出す奇岩と島々が連なるベトナムの世界遺産は？’, opts:[‘ハロン湾’,‘フォンニャ＝ケバン国立公園’,‘ホイアン’,‘フエの建築物群’], ans:0 },
+intermediate:{ q:‘ハロン湾の「ハロン」の意味は？’, opts:[‘龍が降りた’,‘美しい湾’,‘岩の海’,‘神秘の海’], ans:0 },
+advanced:  { q:‘ハロン湾の島の数として最も近いものは？’, opts:[‘約1600〜2000島’,‘約500島’,‘約5000島’,‘約100島’], ans:0 },
+}},
+{ id:‘hoi_an’, name:‘ホイアンの古い町並み’, region:‘world’, type:‘cultural’,
+hint:‘15〜19世紀の東西交流の港町として栄えた、ベトナムの世界遺産。’,
+questions:{
+beginner:  { q:‘東西交流の港町として栄えたベトナムの世界遺産は？’, opts:[‘ホイアンの古い町並み’,‘ハロン湾’,‘フエの建築物群’,‘ミーソン聖域’], ans:0 },
+intermediate:{ q:‘ホイアンに残る「来遠橋」は誰が建てたか？’, opts:[‘日本人商人’,‘中国人商人’,‘オランダ商人’,‘ポルトガル商人’], ans:0 },
+advanced:  { q:‘ホイアンが世界遺産に登録された年は？’, opts:[‘1999年’,‘1994年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘easter_island’, name:‘ラパ・ヌイ国立公園’, region:‘world’, type:‘cultural’,
+hint:‘謎の巨石像モアイが立ち並ぶ、チリ領の孤島の世界遺産。’,
+questions:{
+beginner:  { q:‘謎の巨石像モアイが立ち並ぶチリ領の孤島の世界遺産は？’, opts:[‘ラパ・ヌイ国立公園’,‘マチュピチュの歴史保護区’,‘ナスカの地上絵’,‘ガラパゴス諸島’], ans:0 },
+intermediate:{ q:‘モアイ像はどの方向を向いているか？’, opts:[‘内陸側（島の中心）’,‘海側’,‘東’,‘南’], ans:0 },
+advanced:  { q:‘最大のモアイ像の高さとして最も近いものは？’, opts:[‘約10m’,‘約5m’,‘約20m’,‘約3m’], ans:0 },
+}},
+{ id:‘nazca’, name:‘ナスカとフマーナ平原の地上絵’, region:‘world’, type:‘cultural’,
+hint:‘上空からしか全体が見えない巨大な地上絵で有名な、ペルーの世界遺産。’,
+questions:{
+beginner:  { q:‘上空からしか見えない巨大な地上絵で有名なペルーの世界遺産は？’, opts:[‘ナスカとフマーナ平原の地上絵’,‘マチュピチュの歴史保護区’,‘チャン・チャン考古地区’,‘ワスカランの国立公園’], ans:0 },
+intermediate:{ q:‘ナスカの地上絵が描かれたのはいつ頃か？’, opts:[‘紀元前200年〜600年頃’,‘1000〜1400年頃’,‘3000年前頃’,‘100〜300年頃’], ans:0 },
+advanced:  { q:‘ナスカの地上絵の図柄に含まれないものは？’, opts:[‘象’,‘ハチドリ’,‘サル’,‘クモ’], ans:0 },
+}},
+{ id:‘congo’, name:‘コンゴ民主共和国の熱帯雨林’, region:‘world’, type:‘natural’,
+hint:‘チンパンジーやオカピなどの稀少動物が生息するアフリカ中部の世界遺産。’,
+questions:{
+beginner:  { q:‘チンパンジーやオカピが生息するアフリカ中部の熱帯雨林の世界遺産は？’, opts:[‘コンゴ民主共和国の熱帯雨林’,‘セレンゲティ国立公園’,‘ンゴロンゴロ保全地域’,‘アイル山地とテネレ自然保護区’], ans:0 },
+intermediate:{ q:‘オカピはどの動物の仲間か？’, opts:[‘キリン’,‘シマウマ’,‘ウシ’,‘シカ’], ans:0 },
+advanced:  { q:‘コンゴ川はアマゾン川に次いで流量が世界何位か？’, opts:[‘2位’,‘3位’,‘4位’,‘5位’], ans:0 },
+}},
+{ id:‘maldives_coral’, name:‘アリ環礁（モルディブ）’, region:‘world’, type:‘natural’,
+hint:‘インド洋に浮かぶ珊瑚礁の楽園、モルディブの世界遺産。’,
+questions:{
+beginner:  { q:‘インド洋に浮かぶ珊瑚礁の楽園モルディブの世界遺産は？’, opts:[‘アリ環礁（モルディブ）’,‘グレート・バリア・リーフ’,‘コモド国立公園’,‘ニンガルーコースト’], ans:0 },
+intermediate:{ q:‘モルディブが直面している最大の環境問題は？’, opts:[‘海面上昇による水没’,‘水質汚染’,‘過剰観光’,‘外来種’], ans:0 },
+advanced:  { q:‘モルディブの平均標高として最も近いものは？’, opts:[‘約1m’,‘約5m’,‘約10m’,‘約50cm’], ans:0 },
+}},
+{ id:‘olympic_greece’, name:‘オリンピアの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:‘古代オリンピックが開催されていたギリシャの聖地の世界遺産。’,
+questions:{
+beginner:  { q:‘古代オリンピックが開催されていたギリシャの世界遺産は？’, opts:[‘オリンピアの考古遺跡’,‘アテネのアクロポリス’,‘デルフィの考古遺跡’,‘エピダウロスの考古遺跡’], ans:0 },
+intermediate:{ q:‘古代オリンピックは何年ごとに開催されていたか？’, opts:[‘4年ごと’,‘2年ごと’,‘1年ごと’,‘8年ごと’], ans:0 },
+advanced:  { q:‘古代オリンピックが始まったとされる年は？’, opts:[‘紀元前776年’,‘紀元前500年’,‘紀元前1000年’,‘紀元前300年’], ans:0 },
+}},
+{ id:‘delphi’, name:‘デルフィの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:’「大地のへそ」と呼ばれ神託で有名なアポロン神殿があるギリシャの世界遺産。’,
+questions:{
+beginner:  { q:‘神託で有名なアポロン神殿があるギリシャの世界遺産は？’, opts:[‘デルフィの考古遺跡’,‘アテネのアクロポリス’,‘オリンピアの考古遺跡’,‘エピダウロスの考古遺跡’], ans:0 },
+intermediate:{ q:‘デルフィの神託を伝えた巫女の名称は？’, opts:[‘ピュティア’,‘シビラ’,‘オラクル’,‘カサンドラ’], ans:0 },
+advanced:  { q:‘デルフィが「世界の中心（へそ）」とされた理由は？’, opts:[‘二羽のワシが出会った場所とされるため’,‘最高峰の山があるため’,‘最も古い神殿があるため’,‘海の中心にあるため’], ans:0 },
+}},
+{ id:‘acropolis2’, name:‘ミケーネとティリンスの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:’「黄金のミケーネ」で有名なギリシャ本土最古の文明の遺跡の世界遺産。’,
+questions:{
+beginner:  { q:‘ギリシャ本土の青銅器時代の文明遺跡の世界遺産は？’, opts:[‘ミケーネとティリンスの考古遺跡’,‘アテネのアクロポリス’,‘デルフィの考古遺跡’,‘オリンピアの考古遺跡’], ans:0 },
+intermediate:{ q:‘ミケーネ文明はいつ頃栄えたか？’, opts:[‘紀元前1600〜1100年頃’,‘紀元前500〜300年頃’,‘紀元前3000〜2500年頃’,‘紀元前100〜300年頃’], ans:0 },
+advanced:  { q:‘ミケーネの有名な「アガメムノンの黄金のマスク」を発掘したのは誰か？’, opts:[‘ハインリッヒ・シュリーマン’,‘アーサー・エヴァンス’,‘フリードリッヒ・フォン・シェルボウム’,‘ハワード・カーター’], ans:0 },
+}},
+{ id:‘oman_frankincense’, name:‘オマーンのアラビアオリックス保護区’, region:‘world’, type:‘natural’,
+hint:‘絶滅の危機から救われたアラビアオリックスが生息するオマーンの世界遺産。’,
+questions:{
+beginner:  { q:‘絶滅危惧種のアラビアオリックスが保護されているオマーンの世界遺産は？’, opts:[‘オマーンのアラビアオリックス保護区’,‘アル・アイン：文化的遺跡群、庭園、およびオアシス’,‘ワディ・ラム保護地域’,‘ドファール地域の乳香景観’], ans:0 },
+intermediate:{ q:‘アラビアオリックスの角の特徴は？’, opts:[‘長く真っすぐな2本の角’,‘大きく曲がった2本の角’,‘らせん状の角’,‘角がない’], ans:0 },
+advanced:  { q:‘この保護区が世界遺産の危機リストに一度載った理由は？’, opts:[‘保護区の面積が大幅に縮小されたため’,‘密猟が増加したため’,‘政治的問題のため’,‘環境汚染のため’], ans:0 },
+}},
+{ id:‘goreme’, name:‘ポタラ宮の歴史的遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘チベット仏教の聖地として知られる、標高3700mに建つ中国・ラサの世界遺産。’,
+questions:{
+beginner:  { q:‘チベット仏教の聖地・ダライ・ラマの宮殿があるラサの世界遺産は？’, opts:[‘ポタラ宮の歴史的遺跡群’,‘北京と瀋陽の明・清朝の皇宮群’,‘秦始皇陵及び兵馬俑坑’,‘万里の長城’], ans:0 },
+intermediate:{ q:‘ポタラ宮が建つ標高として最も近いものは？’, opts:[‘約3700m’,‘約2000m’,‘約5000m’,‘約1000m’], ans:0 },
+advanced:  { q:‘ポタラ宮を建設させたチベットの王は？’, opts:[‘ソンツェン・ガンポ’,‘ダライ・ラマ5世’,‘ダライ・ラマ14世’,‘チソン・デツェン’], ans:0 },
+}},,
+
+{ id:‘marrakech’, name:‘マラケシュのメディナ’, region:‘world’, type:‘cultural’,
+hint:‘迷路のような路地とジャマ・エル・フナ広場で有名なモロッコの世界遺産。’,
+questions:{
+beginner:  { q:‘迷路のような路地とジャマ・エル・フナ広場で有名なモロッコの世界遺産は？’, opts:[‘マラケシュのメディナ’,‘フェズのメディナ’,‘メクネスのメディナ’,‘テトゥアンのメディナ’], ans:0 },
+intermediate:{ q:‘ジャマ・エル・フナ広場で行われることは？’, opts:[‘大道芸・屋台・音楽’,‘軍事パレード’,‘宗教儀式のみ’,‘王族の行事’], ans:0 },
+advanced:  { q:‘マラケシュのメディナが世界遺産に登録された年は？’, opts:[‘1985年’,‘1993年’,‘2000年’,‘1979年’], ans:0 },
+}},
+{ id:‘fes’, name:‘フェズのメディナ’, region:‘world’, type:‘cultural’,
+hint:‘世界最古の大学とされるカラウィーイーン大学があるモロッコの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最古の大学があるモロッコの世界遺産は？’, opts:[‘フェズのメディナ’,‘マラケシュのメディナ’,‘メクネスのメディナ’,‘テトゥアンのメディナ’], ans:0 },
+intermediate:{ q:‘フェズにある皮なめし工場の名称は？’, opts:[‘シュワラ皮なめし工場’,‘フェズ皮なめし工場’,‘旧市街皮なめし工場’,‘カラウィーイーン皮なめし工場’], ans:0 },
+advanced:  { q:‘カラウィーイーン大学が設立された年は？’, opts:[‘859年’,‘1100年’,‘700年’,‘1200年’], ans:0 },
+}},
+{ id:‘sahara_algeria’, name:‘ジェミラの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:‘ローマ帝国時代の植民都市の遺跡が残るアルジェリアの世界遺産。’,
+questions:{
+beginner:  { q:‘ローマ帝国時代の植民都市遺跡があるアルジェリアの世界遺産は？’, opts:[‘ジェミラの考古遺跡’,‘ティパサの考古遺跡’,‘ティムガッドの考古遺跡’,‘カスバ（アルジェ）’], ans:0 },
+intermediate:{ q:‘ジェミラはどの言語で「美しい」を意味するか？’, opts:[‘ベルベル語’,‘アラビア語’,‘フランス語’,‘ローマ語’], ans:0 },
+advanced:  { q:‘ジェミラが世界遺産に登録された年は？’, opts:[‘1982年’,‘1993年’,‘2000年’,‘1975年’], ans:0 },
+}},
+{ id:‘carthage’, name:‘カルタゴの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:‘古代フェニキア人が築きローマと争った都市カルタゴの遺跡、チュニジアの世界遺産。’,
+questions:{
+beginner:  { q:‘古代フェニキア人が築いたローマと争った都市カルタゴの遺跡があるチュニジアの世界遺産は？’, opts:[‘カルタゴの考古遺跡’,‘ジェムの円形競技場’,‘ケルクアン遺跡’,‘スースのメディナ’], ans:0 },
+intermediate:{ q:‘カルタゴとローマが戦ったのを何戦争という？’, opts:[‘ポエニ戦争’,‘ペルシャ戦争’,‘ペロポネソス戦争’,‘トロイア戦争’], ans:0 },
+advanced:  { q:‘カルタゴを率いてアルプスを越えローマに侵攻した将軍は？’, opts:[‘ハンニバル’,‘スキピオ’,‘カエサル’,‘ポンペイウス’], ans:0 },
+}},
+{ id:‘lalibela’, name:‘ラリベラの岩の聖堂群’, region:‘world’, type:‘cultural’,
+hint:‘岩を掘り下げて造られた11の岩窟教会群があるエチオピアの世界遺産。’,
+questions:{
+beginner:  { q:‘岩を掘り下げて造った11の教会群があるエチオピアの世界遺産は？’, opts:[‘ラリベラの岩の聖堂群’,‘アクスムの考古遺跡’,‘ファジル・ゲビとゴンダールの建造物群’,‘ティヤの石碑群’], ans:0 },
+intermediate:{ q:‘ラリベラの岩窟教会はいつ頃造られたか？’, opts:[‘12〜13世紀’,‘7〜8世紀’,‘15〜16世紀’,‘4〜5世紀’], ans:0 },
+advanced:  { q:‘ラリベラの岩窟教会群が「エチオピアのエルサレム」と呼ばれる理由は？’, opts:[‘キリスト教の聖地として巡礼が行われるため’,‘地名が由来のため’,‘建物の形が似ているため’,‘歴史的な関係のため’], ans:0 },
+}},
+{ id:‘aksum’, name:‘アクスムの考古遺跡’, region:‘world’, type:‘cultural’,
+hint:‘古代アクスム王国の石碑（オベリスク）が立ち並ぶエチオピアの世界遺産。’,
+questions:{
+beginner:  { q:‘古代アクスム王国の巨大な石碑が立つエチオピアの世界遺産は？’, opts:[‘アクスムの考古遺跡’,‘ラリベラの岩の聖堂群’,‘ファジル・ゲビとゴンダールの建造物群’,‘ティヤの石碑群’], ans:0 },
+intermediate:{ q:‘アクスム王国が最盛期を迎えたのはいつ頃？’, opts:[‘3〜7世紀’,‘10〜12世紀’,‘1〜2世紀’,‘15〜17世紀’], ans:0 },
+advanced:  { q:‘アクスム最大のオベリスクの高さとして最も近いものは？’, opts:[‘約33m’,‘約20m’,‘約50m’,‘約10m’], ans:0 },
+}},
+{ id:‘great_zimbabwe’, name:‘グレート・ジンバブエ遺跡’, region:‘world’, type:‘cultural’,
+hint:‘石造りの巨大な城塞遺跡が残るアフリカ南部、ジンバブエの世界遺産。’,
+questions:{
+beginner:  { q:‘石造りの巨大な城塞遺跡が残るジンバブエの世界遺産は？’, opts:[‘グレート・ジンバブエ遺跡’,‘ロベン島’,‘ゴレ島’,‘ヴィクトリアの滝’], ans:0 },
+intermediate:{ q:‘グレート・ジンバブエを築いたのはどの民族か？’, opts:[‘ショナ族’,‘ズールー族’,‘コイサン族’,‘マタベレ族’], ans:0 },
+advanced:  { q:‘グレート・ジンバブエが最盛期を迎えたのはいつ頃？’, opts:[‘11〜15世紀’,‘7〜9世紀’,‘16〜18世紀’,‘4〜6世紀’], ans:0 },
+}},
+{ id:‘kilwa’, name:‘キルワ・キシワニとソンゴ・ムナラの廃墟’, region:‘world’, type:‘cultural’,
+hint:‘インド洋交易で栄えたスワヒリ文化の都市遺跡、タンザニアの世界遺産。’,
+questions:{
+beginner:  { q:‘インド洋交易で栄えたスワヒリ文化の遺跡があるタンザニアの世界遺産は？’, opts:[‘キルワ・キシワニとソンゴ・ムナラの廃墟’,‘セレンゲティ国立公園’,‘ンゴロンゴロ保全地域’,‘キリマンジャロ国立公園’], ans:0 },
+intermediate:{ q:‘キルワが最盛期を迎えたのはいつ頃？’, opts:[‘13〜16世紀’,‘7〜9世紀’,‘17〜19世紀’,‘4〜6世紀’], ans:0 },
+advanced:  { q:‘キルワを訪れた有名なイスラム旅行家は？’, opts:[‘イブン・バットゥータ’,‘マルコ・ポーロ’,‘鄭和’,‘ヴァスコ・ダ・ガマ’], ans:0 },
+}},
+{ id:‘sukur’, name:‘スクル文化的景観’, region:‘world’, type:‘cultural’,
+hint:‘伝統的なテラス耕作と首長の宮殿が残るナイジェリアの世界遺産。’,
+questions:{
+beginner:  { q:‘伝統的テラス耕作と首長の宮殿が残るナイジェリアの世界遺産は？’, opts:[‘スクル文化的景観’,‘ベニン市のクドゥス・モスク’,‘オスン・オソグボの聖なる森’,‘アベオクタの聖なる森’], ans:0 },
+intermediate:{ q:‘スクルが位置する山地の名称は？’, opts:[‘マンダラ山地’,‘ジョス高原’,‘アダマワ高原’,‘カメルーン山地’], ans:0 },
+advanced:  { q:‘スクルが世界遺産に登録された年は？’, opts:[‘1999年’,‘1994年’,‘2005年’,‘2008年’], ans:0 },
+}},
+{ id:‘iceland_thingvellir’, name:‘シンクヴェトリル国立公園’, region:‘world’, type:‘cultural’,
+hint:‘世界最古の議会「アルシング」が開かれたアイスランドの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最古の議会が開かれたアイスランドの世界遺産は？’, opts:[‘シンクヴェトリル国立公園’,‘ヘクラ火山’,‘ヴァトナヨークトル国立公園’,‘スナイフェルスヨークトル国立公園’], ans:0 },
+intermediate:{ q:‘アルシングが初めて開催されたのはいつ？’, opts:[‘930年’,‘1000年’,‘800年’,‘1100年’], ans:0 },
+advanced:  { q:‘シンクヴェトリルが地質学的に重要な理由は？’, opts:[‘北アメリカプレートとユーラシアプレートの境界にあるため’,‘火山活動が活発なため’,‘氷河が多いため’,‘間欠泉があるため’], ans:0 },
+}},
+{ id:‘bryggen’, name:‘ブリッゲン’, region:‘world’, type:‘cultural’,
+hint:‘ハンザ同盟の木造商館群が残るノルウェーの港町ベルゲンの世界遺産。’,
+questions:{
+beginner:  { q:‘ハンザ同盟の木造商館群が残るノルウェー・ベルゲンの世界遺産は？’, opts:[‘ブリッゲン’,‘ウェスト・ノルウェーのフィヨルド群’,‘ウルネスの木造教会’,‘アルタのロック・アート’], ans:0 },
+intermediate:{ q:‘ハンザ同盟とは何か？’, opts:[‘中世ヨーロッパの北ドイツを中心とする商業都市の同盟’,‘北欧の王国連合’,‘海賊の連合’,‘十字軍の同盟’], ans:0 },
+advanced:  { q:‘ブリッゲンが世界遺産に登録された年は？’, opts:[‘1979年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘urnes’, name:‘ウルネスの木造教会’, region:‘world’, type:‘cultural’,
+hint:‘北欧最古の木造建築のひとつで、ヴァイキング様式が残るノルウェーの世界遺産。’,
+questions:{
+beginner:  { q:‘ヴァイキング様式の彫刻が残る北欧最古の木造教会があるノルウェーの世界遺産は？’, opts:[‘ウルネスの木造教会’,‘ブリッゲン’,‘ウェスト・ノルウェーのフィヨルド群’,‘アルタのロック・アート’], ans:0 },
+intermediate:{ q:‘ウルネスの木造教会が建てられたのはいつ頃？’, opts:[‘12世紀頃’,‘9世紀頃’,‘15世紀頃’,‘7世紀頃’], ans:0 },
+advanced:  { q:‘ウルネスが世界遺産に登録された年は？’, opts:[‘1979年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘ironbridge’, name:‘アイアンブリッジ渓谷’, region:‘world’, type:‘cultural’,
+hint:‘世界初の鉄橋が架かる産業革命発祥の地、イギリスの世界遺産。’,
+questions:{
+beginner:  { q:‘世界初の鉄橋がある産業革命発祥の地、イギリスの世界遺産は？’, opts:[‘アイアンブリッジ渓谷’,‘バース市街’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘エジンバラの旧市街と新市街’], ans:0 },
+intermediate:{ q:‘アイアンブリッジ（鉄橋）が完成したのはいつ？’, opts:[‘1779年’,‘1850年’,‘1720年’,‘1820年’], ans:0 },
+advanced:  { q:‘アイアンブリッジ渓谷が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘liverpool’, name:‘リヴァプール：海商都市’, region:‘world’, type:‘cultural’,
+hint:‘ビートルズの故郷でもある、大西洋貿易で栄えたイギリスの港湾都市の世界遺産。’,
+questions:{
+beginner:  { q:‘ビートルズの故郷として有名な大西洋貿易で栄えたイギリスの世界遺産は？’, opts:[‘リヴァプール：海商都市’,‘バース市街’,‘アイアンブリッジ渓谷’,‘エジンバラの旧市街と新市街’], ans:0 },
+intermediate:{ q:‘ビートルズがよく演奏したリヴァプールの有名な会場は？’, opts:[‘キャバーン・クラブ’,‘ロイヤル・アルバート・ホール’,‘グラスゴー・セルティック・パーク’,‘マンチェスター・アリーナ’], ans:0 },
+advanced:  { q:‘リヴァプールが危機遺産リストから外れた後に取り消されたのはなぜ？’, opts:[‘港湾の大規模開発で景観が損なわれたため’,‘戦争による破壊’,‘自然災害による損壊’,‘管理が不十分なため’], ans:0 },
+}},
+{ id:‘auschwitz2’, name:‘ヴィエリチカ岩塩坑’, region:‘world’, type:‘cultural’,
+hint:‘地下に礼拝堂や彫刻が彫られた700年以上の歴史を持つポーランドの塩の坑道の世界遺産。’,
+questions:{
+beginner:  { q:‘地下に礼拝堂や彫刻が彫られたポーランドの塩の坑道の世界遺産は？’, opts:[‘ヴィエリチカ岩塩坑’,‘アウシュヴィッツ・ビルケナウ ナチスドイツの強制・絶滅収容所’,‘クラクフ歴史地区’,‘ワルシャワ歴史地区’], ans:0 },
+intermediate:{ q:‘ヴィエリチカ岩塩坑の深さとして最も近いものは？’, opts:[‘約327m’,‘約100m’,‘約500m’,‘約50m’], ans:0 },
+advanced:  { q:‘ヴィエリチカ岩塩坑が世界遺産に登録された年は？’, opts:[‘1978年’,‘1985年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘krakow’, name:‘クラクフ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘ポーランドの旧首都で、ヴァヴェル城や旧市街が残るポーランドの世界遺産。’,
+questions:{
+beginner:  { q:‘ヴァヴェル城や旧市街が残るポーランドの旧首都の世界遺産は？’, opts:[‘クラクフ歴史地区’,‘ワルシャワ歴史地区’,‘グダンスクの中世都市’,‘ポズナン歴史地区’], ans:0 },
+intermediate:{ q:‘クラクフにある世界最大の市場広場がある建物は？’, opts:[‘織物会館（スキェンニツェ）’,‘ヴァヴェル城’,‘聖マリア教会’,‘フロリアンスカ門’], ans:0 },
+advanced:  { q:‘クラクフ歴史地区が世界遺産に登録された年は？’, opts:[‘1978年’,‘1985年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘tallinn’, name:‘タリン歴史地区（旧市街）’, region:‘world’, type:‘cultural’,
+hint:‘中世ハンザ同盟都市の街並みが奇跡的に残るエストニアの世界遺産。’,
+questions:{
+beginner:  { q:‘中世ハンザ同盟都市の街並みが残るエストニアの世界遺産は？’, opts:[‘タリン歴史地区（旧市街）’,‘リガ歴史地区’,‘ヴィリニュス歴史地区’,‘ヘルシンキ旧市街’], ans:0 },
+intermediate:{ q:‘タリンの旧市街が「奇跡的に残った」主な理由は？’, opts:[‘ソ連占領時代も爆撃を免れたため’,‘島にあるため’,‘地下に作られているため’,‘丘の上にあるため’], ans:0 },
+advanced:  { q:‘タリン歴史地区が世界遺産に登録された年は？’, opts:[‘1997年’,‘1991年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘riga’, name:‘リガ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘アール・ヌーヴォー建築の宝庫として知られるラトビアの世界遺産。’,
+questions:{
+beginner:  { q:‘アール・ヌーヴォー建築の宝庫として有名なラトビアの世界遺産は？’, opts:[‘リガ歴史地区’,‘タリン歴史地区（旧市街）’,‘ヴィリニュス歴史地区’,‘ワルシャワ歴史地区’], ans:0 },
+intermediate:{ q:‘アール・ヌーヴォーとはどのような建築様式か？’, opts:[‘植物や曲線を多用した装飾的様式’,‘幾何学的直線を多用した様式’,‘古代ギリシャを模した様式’,‘バロック様式の発展形’], ans:0 },
+advanced:  { q:‘リガ歴史地区が世界遺産に登録された年は？’, opts:[‘1997年’,‘1991年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘vilnius’, name:‘ヴィリニュス歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘バロック建築が多く残るリトアニアの首都の旧市街の世界遺産。’,
+questions:{
+beginner:  { q:‘バロック建築が多く残るリトアニアの首都旧市街の世界遺産は？’, opts:[‘ヴィリニュス歴史地区’,‘リガ歴史地区’,‘タリン歴史地区（旧市街）’,‘ワルシャワ歴史地区’], ans:0 },
+intermediate:{ q:‘ヴィリニュスが「バルトのバロック首都」と呼ばれる理由は？’, opts:[‘バロック様式の教会や建物が多いため’,‘バロック音楽が盛んなため’,‘バロック時代に建設されたため’,‘バロック様式が発明されたため’], ans:0 },
+advanced:  { q:‘ヴィリニュス歴史地区が世界遺産に登録された年は？’, opts:[‘1994年’,‘1991年’,‘2000年’,‘1987年’], ans:0 },
+}},
+{ id:‘meteora’, name:‘メテオラ’, region:‘world’, type:‘cultural’,
+hint:‘切り立った岩山の上に建てられた修道院群が有名なギリシャの世界遺産。’,
+questions:{
+beginner:  { q:‘切り立った岩山の上に建てられた修道院群があるギリシャの世界遺産は？’, opts:[‘メテオラ’,‘アテネのアクロポリス’,‘デルフィの考古遺跡’,‘オリンピアの考古遺跡’], ans:0 },
+intermediate:{ q:‘メテオラの修道院に住む修道士は何宗か？’, opts:[‘ギリシャ正教’,‘ローマ・カトリック’,‘プロテスタント’,‘コプト教’], ans:0 },
+advanced:  { q:‘メテオラが世界遺産に登録された年は？’, opts:[‘1988年’,‘1981年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘mount_athos’, name:‘アトス山’, region:‘world’, type:‘cultural’,
+hint:‘女人禁制の聖山として知られる、ギリシャの修道士の共同体の世界遺産。’,
+questions:{
+beginner:  { q:‘女人禁制の聖山にある修道士共同体があるギリシャの世界遺産は？’, opts:[‘アトス山’,‘メテオラ’,‘アテネのアクロポリス’,‘デルフィの考古遺跡’], ans:0 },
+intermediate:{ q:‘アトス山が女人禁制な主な理由は？’, opts:[‘聖母マリアに捧げられた聖地のため’,‘古代からの習慣のため’,‘ギリシャ法による規定のため’,‘修道院の規則のため’], ans:0 },
+advanced:  { q:‘アトス山が世界遺産に登録された年は？’, opts:[‘1988年’,‘1981年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘wieliczka2’, name:‘ワルシャワ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘第二次世界大戦でほぼ完全に破壊されながら復元されたポーランドの首都の世界遺産。’,
+questions:{
+beginner:  { q:‘第二次世界大戦後に復元されたポーランドの首都の世界遺産は？’, opts:[‘ワルシャワ歴史地区’,‘クラクフ歴史地区’,‘ヴィエリチカ岩塩坑’,‘アウシュヴィッツ・ビルケナウ ナチスドイツの強制・絶滅収容所’], ans:0 },
+intermediate:{ q:‘ワルシャワが大戦中にほぼ完全に破壊された理由は？’, opts:[‘ナチスドイツによる計画的破壊’,‘空爆’,‘地震’,‘火災’], ans:0 },
+advanced:  { q:‘ワルシャワ歴史地区が世界遺産に登録された年は？’, opts:[‘1980年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘carcassonne’, name:‘歴史城塞都市カルカッソンヌ’, region:‘world’, type:‘cultural’,
+hint:‘中世の城壁に囲まれた要塞都市として有名なフランスの世界遺産。’,
+questions:{
+beginner:  { q:‘中世の城壁に囲まれた要塞都市として有名なフランスの世界遺産は？’, opts:[‘歴史城塞都市カルカッソンヌ’,‘モン・サン・ミシェルとその湾’,‘ヴェルサイユの宮殿と庭園’,‘フォンテーヌブロー宮殿と庭園’], ans:0 },
+intermediate:{ q:‘カルカッソンヌの城壁が現在の姿に復元された時代は？’, opts:[‘19世紀’,‘13世紀’,‘15世紀’,‘17世紀’], ans:0 },
+advanced:  { q:‘カルカッソンヌが世界遺産に登録された年は？’, opts:[‘1997年’,‘1987年’,‘2003年’,‘2010年’], ans:0 },
+}},
+{ id:‘loire’, name:‘シュリー＝シュル＝ロワールとシャローヌ間のロワール渓谷’, region:‘world’, type:‘cultural’,
+hint:‘シャンボール城など多数の古城が点在するフランスの「王の谷」の世界遺産。’,
+questions:{
+beginner:  { q:‘シャンボール城など古城が点在するフランスの「王の谷」の世界遺産は？’, opts:[‘シュリー＝シュル＝ロワールとシャローヌ間のロワール渓谷’,‘ヴェルサイユの宮殿と庭園’,‘モン・サン・ミシェルとその湾’,‘歴史城塞都市カルカッソンヌ’], ans:0 },
+intermediate:{ q:‘ロワール渓谷に城が多い理由は？’, opts:[‘フランス王族の避暑地・狩猟場だったため’,‘軍事的要衝だったため’,‘貴族の競争によるため’,‘宗教的理由のため’], ans:0 },
+advanced:  { q:‘シャンボール城を建てたフランス王は？’, opts:[‘フランソワ1世’,‘ルイ14世’,‘アンリ4世’,‘ルイ16世’], ans:0 },
+}},
+{ id:‘camino’, name:‘サンティアゴ・デ・コンポステーラの巡礼路’, region:‘world’, type:‘cultural’,
+hint:‘聖ヤコブの墓があるとされるスペインの聖地への巡礼路の世界遺産。’,
+questions:{
+beginner:  { q:‘聖ヤコブの墓があるとされるスペインの聖地への巡礼路の世界遺産は？’, opts:[‘サンティアゴ・デ・コンポステーラの巡礼路’,‘アルハンブラ宮殿、ヘネラリーフェ、アルバイシン地区’,‘アントニ・ガウディの作品群’,‘コルドバ歴史地区’], ans:0 },
+intermediate:{ q:‘サンティアゴ・デ・コンポステーラの巡礼路の終点はどこ？’, opts:[‘サンティアゴ・デ・コンポステーラ大聖堂’,‘バルセロナ大聖堂’,‘マドリード王宮’,‘トレド大聖堂’], ans:0 },
+advanced:  { q:‘最も人気の高い巡礼路「フランス人の道」の出発地はどこ？’, opts:[‘サン＝ジャン＝ピエ＝ド＝ポー’,‘パリ’,‘ボルドー’,‘マルセイユ’], ans:0 },
+}},
+{ id:‘cordoba’, name:‘コルドバ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘イスラム・キリスト・ユダヤの三文化が混在した「世界の宝石」、スペインの世界遺産。’,
+questions:{
+beginner:  { q:‘メスキータ（大モスク）で有名なスペインのイスラム文化の世界遺産は？’, opts:[‘コルドバ歴史地区’,‘アルハンブラ宮殿、ヘネラリーフェ、アルバイシン地区’,‘サンティアゴ・デ・コンポステーラの巡礼路’,‘アントニ・ガウディの作品群’], ans:0 },
+intermediate:{ q:‘コルドバのメスキータの特徴的な建築要素は？’, opts:[‘赤白縞模様のアーチが並ぶ祈祷室’,‘青いタイルの中庭’,‘黄金のドーム’,‘鐘楼（ミナレット）’], ans:0 },
+advanced:  { q:‘コルドバが世界遺産に登録された年は？’, opts:[‘1984年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘gobekli_tepe’, name:‘ギョベクリ・テペ’, region:‘world’, type:‘cultural’,
+hint:‘農業開始以前に建設された世界最古の神殿遺跡とされる、トルコの世界遺産。’,
+questions:{
+beginner:  { q:‘約1万2000年前に建設された世界最古の神殿遺跡とされるトルコの世界遺産は？’, opts:[‘ギョベクリ・テペ’,‘ギョレメ国立公園とカッパドキアの岩窟群’,‘イスタンブールの歴史地区’,‘エフェソス’], ans:0 },
+intermediate:{ q:‘ギョベクリ・テペの発見の何が歴史的に重要だったか？’, opts:[‘農業より宗教的建造物が先に発達した可能性を示したため’,‘最古の文字が発見されたため’,‘人類最古の道具が発見されたため’,‘最古の都市の証拠が発見されたため’], ans:0 },
+advanced:  { q:‘ギョベクリ・テペが世界遺産に登録された年は？’, opts:[‘2018年’,‘2012年’,‘2015年’,‘2021年’], ans:0 },
+}},
+{ id:‘medina_saleh’, name:‘ヘグラ考古遺跡（マダイン・サーレハ）’, region:‘world’, type:‘cultural’,
+hint:‘ナバテア王国の岩窟墓が残るアラビア半島初の世界遺産、サウジアラビアの遺跡。’,
+questions:{
+beginner:  { q:‘アラビア半島初の世界遺産として登録されたサウジアラビアの岩窟墓の遺跡は？’, opts:[‘ヘグラ考古遺跡（マダイン・サーレハ）’,‘ペトラ’,‘ワディ・ラム保護地域’,‘アル・アイン’], ans:0 },
+intermediate:{ q:‘ヘグラを築いたナバテア王国の首都はどこか？’, opts:[‘ペトラ’,‘ダマスカス’,‘エルサレム’,‘メッカ’], ans:0 },
+advanced:  { q:‘ヘグラ考古遺跡が世界遺産に登録された年は？’, opts:[‘2008年’,‘2001年’,‘2015年’,‘2019年’], ans:0 },
+}},
+{ id:‘namib’, name:‘ナミブ砂海’, region:‘world’, type:‘natural’,
+hint:‘世界最古の砂漠と言われる、朱色の砂丘が広がるナミビアの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最古の砂漠と言われる朱色の砂丘が広がるナミビアの世界遺産は？’, opts:[‘ナミブ砂海’,‘サハラ砂漠’,‘アタカマ砂漠’,‘カラハリ砂漠’], ans:0 },
+intermediate:{ q:‘ナミブ砂漠の砂丘が朱色・橙色をしている理由は？’, opts:[‘酸化鉄を含む砂のため’,‘植物の色素のため’,‘ミネラル成分のため’,‘光の屈折のため’], ans:0 },
+advanced:  { q:‘ナミブ砂海が世界遺産に登録された年は？’, opts:[‘2013年’,‘2005年’,‘2009年’,‘2017年’], ans:0 },
+}},
+{ id:‘okavango’, name:‘オカバンゴ・デルタ’, region:‘world’, type:‘natural’,
+hint:‘砂漠に流れ込む世界最大の内陸三角州、ボツワナの世界遺産。’,
+questions:{
+beginner:  { q:‘砂漠に流れ込む世界最大の内陸三角州があるボツワナの世界遺産は？’, opts:[‘オカバンゴ・デルタ’,‘チョベ国立公園’,‘カラハリ砂漠’,‘ガボローネ保護区’], ans:0 },
+intermediate:{ q:‘オカバンゴ川が最終的に流れ込む場所は？’, opts:[‘カラハリ砂漠（海や川に流れ込まない）’,‘大西洋’,‘インド洋’,‘コンゴ川’], ans:0 },
+advanced:  { q:‘オカバンゴ・デルタが世界遺産に登録された年は？’, opts:[‘2014年’,‘2007年’,‘2010年’,‘2018年’], ans:0 },
+}},
+{ id:‘bwindi’, name:‘ブウィンディ原生国立公園’, region:‘world’, type:‘natural’,
+hint:‘絶滅危惧種のマウンテンゴリラが生息するウガンダの世界遺産。’,
+questions:{
+beginner:  { q:‘絶滅危惧種のマウンテンゴリラが生息するウガンダの世界遺産は？’, opts:[‘ブウィンディ原生国立公園’,‘クイーン・エリザベス国立公園’,‘キデポ・バレー国立公園’,‘ムルチソン・フォールズ国立公園’], ans:0 },
+intermediate:{ q:‘マウンテンゴリラの現在の生息数として最も近いものは？’, opts:[‘約1000頭’,‘約200頭’,‘約5000頭’,‘約100頭’], ans:0 },
+advanced:  { q:‘ブウィンディ原生国立公園が世界遺産に登録された年は？’, opts:[‘1994年’,‘1987年’,‘2000年’,‘2005年’], ans:0 },
+}},
+{ id:‘simien’, name:‘シミエン国立公園’, region:‘world’, type:‘natural’,
+hint:‘断崖絶壁が連なる高原にゲラダヒヒが生息するエチオピアの世界遺産。’,
+questions:{
+beginner:  { q:‘断崖絶壁の高原にゲラダヒヒが生息するエチオピアの世界遺産は？’, opts:[‘シミエン国立公園’,‘アワッシュ渓谷下部’,‘ルワンダ・ゴリラ保護区’,‘ジブチ湖国立公園’], ans:0 },
+intermediate:{ q:‘ゲラダヒヒの特徴は？’, opts:[‘草食専門で胸に赤い皮膚がある’,‘肉食のヒヒ’,‘木の上に住む’,‘水辺に生息する’], ans:0 },
+advanced:  { q:‘シミエン国立公園が危機遺産リストに載った主な理由は？’, opts:[‘農地開拓による生息地の縮小’,‘密猟’,‘観光客の増加’,‘気候変動’], ans:0 },
+}},
+{ id:‘socotra’, name:‘ソコトラ島’, region:‘world’, type:‘natural’,
+hint:’「インド洋のガラパゴス」と呼ばれる固有種の宝庫、イエメンの世界遺産。’,
+questions:{
+beginner:  { q:’「インド洋のガラパゴス」と呼ばれる固有種の宝庫であるイエメンの世界遺産は？’, opts:[‘ソコトラ島’,‘アデン港’,‘サナア旧市街’,‘シバームの城塞都市’], ans:0 },
+intermediate:{ q:‘ソコトラ島に自生する、たこのような形の木の名前は？’, opts:[‘ドラゴンブラッドツリー（竜血樹）’,‘バオバブ’,‘ジョシュアツリー’,‘ウェルウィッチア’], ans:0 },
+advanced:  { q:‘ソコトラ島が世界遺産に登録された年は？’, opts:[‘2008年’,‘2001年’,‘2013年’,‘2016年’], ans:0 },
+}},
+{ id:‘sundarbans2’, name:‘バングラデシュのスンダルバンス’, region:‘world’, type:‘natural’,
+hint:‘世界最大のマングローブ林の一部、バングラデシュの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大のマングローブ林の一部があるバングラデシュの世界遺産は？’, opts:[‘バングラデシュのスンダルバンス’,‘パハルプールの仏教寺院遺跡’,‘バゲルハットのモスク都市’,‘ラジシャヒの絹の道’], ans:0 },
+intermediate:{ q:‘マングローブ林が沿岸保護に役立つ理由は？’, opts:[‘津波や台風の波を和らげるため’,‘水を浄化するため’,‘魚の産卵場になるため’,‘炭素を吸収するため’], ans:0 },
+advanced:  { q:‘バングラデシュのスンダルバンスが世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘palawan’, name:‘プエルト＝プリンセサ地下河川国立公園’, region:‘world’, type:‘natural’,
+hint:‘地下を流れる川が海に注ぐ世界最長級の地下河川があるフィリピンの世界遺産。’,
+questions:{
+beginner:  { q:‘地下を流れる川が海に注ぐ世界最長級の地下河川があるフィリピンの世界遺産は？’, opts:[‘プエルト＝プリンセサ地下河川国立公園’,‘トゥバタハ岩礁自然公園’,‘ハ・ロン湾’,‘コモド国立公園’], ans:0 },
+intermediate:{ q:‘地下河川が位置するフィリピンの島は？’, opts:[‘パラワン島’,‘ルソン島’,‘ミンダナオ島’,‘セブ島’], ans:0 },
+advanced:  { q:‘この地下河川の全長として最も近いものは？’, opts:[‘約8.2km’,‘約3km’,‘約20km’,‘約1km’], ans:0 },
+}},
+{ id:‘jeju’, name:‘済州火山島と溶岩洞窟群’, region:‘world’, type:‘natural’,
+hint:‘韓国最高峰の漢拏山と世界最長級の溶岩洞窟がある韓国の世界遺産。’,
+questions:{
+beginner:  { q:‘漢拏山と溶岩洞窟がある韓国の世界遺産は？’, opts:[‘済州火山島と溶岩洞窟群’,‘宗廟’,‘昌徳宮と後苑’,‘海印寺（八万大蔵経）’], ans:0 },
+intermediate:{ q:‘済州島の漢拏山の標高として最も近いものは？’, opts:[‘1950m’,‘1200m’,‘2500m’,‘800m’], ans:0 },
+advanced:  { q:‘済州火山島と溶岩洞窟群が世界遺産に登録された年は？’, opts:[‘2007年’,‘2000年’,‘2012年’,‘2015年’], ans:0 },
+}},
+{ id:‘hwasong’, name:‘水原の華城’, region:‘world’, type:‘cultural’,
+hint:‘朝鮮時代の実学思想で建設された合理的な城郭、韓国の世界遺産。’,
+questions:{
+beginner:  { q:‘朝鮮時代に建設された合理的な城郭で有名な韓国の世界遺産は？’, opts:[‘水原の華城’,‘宗廟’,‘昌徳宮と後苑’,‘海印寺（八万大蔵経）’], ans:0 },
+intermediate:{ q:‘水原の華城を建設した朝鮮王は？’, opts:[‘正祖’,‘世宗’,‘太祖’,‘英祖’], ans:0 },
+advanced:  { q:‘水原の華城が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘jongmyo’, name:‘宗廟’, region:‘world’, type:‘cultural’,
+hint:‘朝鮮王朝の歴代王と王妃の位牌を祀る、ソウルの世界遺産。’,
+questions:{
+beginner:  { q:‘朝鮮王朝の歴代王と王妃の位牌を祀るソウルの世界遺産は？’, opts:[‘宗廟’,‘水原の華城’,‘昌徳宮と後苑’,‘海印寺（八万大蔵経）’], ans:0 },
+intermediate:{ q:‘宗廟で現在も行われる儀式は？’, opts:[‘宗廟祭礼（ユネスコ無形文化遺産）’,‘仏教の法会’,‘道教の祭礼’,‘キリスト教の礼拝’], ans:0 },
+advanced:  { q:‘宗廟が世界遺産に登録された年は？’, opts:[‘1995年’,‘1993年’,‘2000年’,‘1987年’], ans:0 },
+}},
+{ id:‘changdeokgung’, name:‘昌徳宮と後苑’, region:‘world’, type:‘cultural’,
+hint:‘韓国の宮殿建築の最高傑作とされる、自然と調和した朝鮮王朝の離宮の世界遺産。’,
+questions:{
+beginner:  { q:‘自然と調和した朝鮮王朝の離宮として有名な韓国の世界遺産は？’, opts:[‘昌徳宮と後苑’,‘宗廟’,‘水原の華城’,‘海印寺（八万大蔵経）’], ans:0 },
+intermediate:{ q:‘昌徳宮の後苑（庭園）の別名は？’, opts:[‘秘苑’,‘楽遊苑’,‘芙蓉苑’,‘仁王苑’], ans:0 },
+advanced:  { q:‘昌徳宮と後苑が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘2007年’], ans:0 },
+}},,
+
+{ id:‘haeinsa’, name:‘海印寺（八万大蔵経）と伽耶山地の史跡’, region:‘world’, type:‘cultural’,
+hint:‘8万枚以上の木版に仏典を刻んだ「八万大蔵経」が保存される韓国の世界遺産。’,
+questions:{
+beginner:  { q:‘8万枚以上の木版に仏典が刻まれた韓国の世界遺産は？’, opts:[‘海印寺（八万大蔵経）と伽耶山地の史跡’,‘宗廟’,‘昌徳宮と後苑’,‘水原の華城’], ans:0 },
+intermediate:{ q:‘八万大蔵経が制作された主な目的は？’, opts:[‘仏教の力で蒙古の侵略を防ぐため’,‘仏典の保存のため’,‘教育のため’,‘布教のため’], ans:0 },
+advanced:  { q:‘八万大蔵経の木版が現在まで保存されてきた理由として重要なのは？’, opts:[‘独特の換気システムを持つ蔵倉’,‘特別な木材の使用’,‘塗料の品質’,‘海に近い立地’], ans:0 },
+}},
+{ id:‘gochang’, name:‘高敞・和順・江華の支石墓遺跡’, region:‘world’, type:‘cultural’,
+hint:‘世界最多のドルメン（支石墓）が集中する韓国の先史時代の世界遺産。’,
+questions:{
+beginner:  { q:‘世界最多のドルメン（支石墓）が集中する韓国の世界遺産は？’, opts:[‘高敞・和順・江華の支石墓遺跡’,‘水原の華城’,‘宗廟’,‘昌徳宮と後苑’], ans:0 },
+intermediate:{ q:‘ドルメン（支石墓）とは何か？’, opts:[‘巨石を使った先史時代の墓’,‘神殿’,‘天文台’,‘住居’], ans:0 },
+advanced:  { q:‘高敞・和順・江華の支石墓遺跡が世界遺産に登録された年は？’, opts:[‘2000年’,‘1995年’,‘2005年’,‘2010年’], ans:0 },
+}},
+{ id:‘gyeongju’, name:‘慶州歴史地域’, region:‘world’, type:‘cultural’,
+hint:‘新羅王朝の都として栄えた「屋根のない博物館」と呼ばれる韓国の世界遺産。’,
+questions:{
+beginner:  { q:‘新羅王朝の都として栄えた「屋根のない博物館」と呼ばれる韓国の世界遺産は？’, opts:[‘慶州歴史地域’,‘高敞・和順・江華の支石墓遺跡’,‘宗廟’,‘水原の華城’], ans:0 },
+intermediate:{ q:‘慶州で有名な古墳群のある公園の名前は？’, opts:[‘大陵苑’,‘仏国寺’,‘石窟庵’,‘瞻星台’], ans:0 },
+advanced:  { q:‘慶州歴史地域が世界遺産に登録された年は？’, opts:[‘2000年’,‘1995年’,‘2005年’,‘1987年’], ans:0 },
+}},
+{ id:‘luang_prabang’, name:‘ルアン・プラバンの町’, region:‘world’, type:‘cultural’,
+hint:‘仏教寺院とフランス植民地建築が融合する「アジアのジュエル」、ラオスの世界遺産。’,
+questions:{
+beginner:  { q:‘仏教寺院とフランス植民地建築が融合するラオスの世界遺産は？’, opts:[‘ルアン・プラバンの町’,‘ワット・プー’,‘プラサート・ワット・プーとチャンパサック文化的景観’,‘ヴィエンチャン旧市街’], ans:0 },
+intermediate:{ q:‘ルアン・プラバンで毎朝行われる僧侶への托鉢の慣習を何という？’, opts:[‘タク・バート’,‘ブン・ピーマイ’,‘ブン・カウパンサー’,‘シン・ワット’], ans:0 },
+advanced:  { q:‘ルアン・プラバンの町が世界遺産に登録された年は？’, opts:[‘1995年’,‘1993年’,‘2000年’,‘1987年’], ans:0 },
+}},
+{ id:‘vat_phou’, name:‘ワット・プーとチャンパサック文化的景観’, region:‘world’, type:‘cultural’,
+hint:‘クメール帝国以前の聖山信仰の遺跡が残るラオスの世界遺産。’,
+questions:{
+beginner:  { q:‘クメール帝国以前の聖山と寺院遺跡があるラオスの世界遺産は？’, opts:[‘ワット・プーとチャンパサック文化的景観’,‘ルアン・プラバンの町’,‘ヴィエンチャン旧市街’,‘シエン・クワーン’], ans:0 },
+intermediate:{ q:‘ワット・プーはどの神を祀る寺院として建てられたか？’, opts:[‘シヴァ神’,‘ヴィシュヌ神’,‘ブラフマー神’,‘ガネーシャ’], ans:0 },
+advanced:  { q:‘ワット・プーとチャンパサック文化的景観が世界遺産に登録された年は？’, opts:[‘2001年’,‘1995年’,‘2007年’,‘2010年’], ans:0 },
+}},
+{ id:‘banaue’, name:‘フィリピンのコルディリェーラ棚田群’, region:‘world’, type:‘cultural’,
+hint:‘2000年以上前から造られた「天国への階段」と呼ばれるフィリピンの棚田の世界遺産。’,
+questions:{
+beginner:  { q:’「天国への階段」と呼ばれるフィリピンの棚田の世界遺産は？’, opts:[‘フィリピンのコルディリェーラ棚田群’,‘プエルト＝プリンセサ地下河川国立公園’,‘トゥバタハ岩礁自然公園’,‘ヴィガン歴史都市’], ans:0 },
+intermediate:{ q:‘コルディリェーラ棚田群はいつ頃から作られたか？’, opts:[‘約2000年前’,‘約500年前’,‘約5000年前’,‘約100年前’], ans:0 },
+advanced:  { q:‘コルディリェーラ棚田群が危機遺産リストに載った主な理由は？’, opts:[‘若者の農村離れによる維持管理不足’,‘気候変動’,‘観光客の増加’,‘政治的問題’], ans:0 },
+}},
+{ id:‘vigan’, name:‘ヴィガン歴史都市’, region:‘world’, type:‘cultural’,
+hint:‘スペイン植民地時代の街並みがアジアで最も良く保存されているフィリピンの世界遺産。’,
+questions:{
+beginner:  { q:‘スペイン植民地時代の街並みが残るフィリピンの世界遺産は？’, opts:[‘ヴィガン歴史都市’,‘フィリピンのコルディリェーラ棚田群’,‘プエルト＝プリンセサ地下河川国立公園’,‘マニラ旧市街’], ans:0 },
+intermediate:{ q:‘ヴィガンでスペイン風建築と東洋建築が融合した家屋を何というか？’, opts:[‘バハイ・ナ・バト’,‘バハイ・クボ’,‘バハイ・パヒナ’,‘バハイ・トトー’], ans:0 },
+advanced:  { q:‘ヴィガン歴史都市が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘2005年’,‘2010年’], ans:0 },
+}},
+{ id:‘macao’, name:‘マカオの歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘ポルトガル植民地時代の建築と中国文化が融合する、中国・マカオの世界遺産。’,
+questions:{
+beginner:  { q:‘ポルトガル植民地時代の建築が残る中国・マカオの世界遺産は？’, opts:[‘マカオの歴史地区’,‘香港の石垣島遺跡’,‘珠海の旧市街’,‘深圳の歴史地区’], ans:0 },
+intermediate:{ q:‘マカオの「聖ポール天主堂跡」が有名な理由は？’, opts:[‘火災で正面のファサードのみ残ったため’,‘最古のカトリック教会のため’,‘世界最大の教会のため’,‘奇跡が起きた場所のため’], ans:0 },
+advanced:  { q:‘マカオの歴史地区が世界遺産に登録された年は？’, opts:[‘2005年’,‘2000年’,‘2010年’,‘1995年’], ans:0 },
+}},
+{ id:‘lijiang’, name:‘麗江の旧市街’, region:‘world’, type:‘cultural’,
+hint:‘ナシ族の文化と伝統的な水路が残る中国・雲南省の世界遺産。’,
+questions:{
+beginner:  { q:‘ナシ族の文化と水路が残る中国・雲南省の世界遺産は？’, opts:[‘麗江の旧市街’,‘平遥の古城’,‘凤凰（鳳凰）古城’,‘大理の旧市街’], ans:0 },
+intermediate:{ q:‘麗江の旧市街に住むナシ族が使う独特の文字は？’, opts:[‘トンパ文字’,‘ナシ文字’,‘象形文字’,‘楔形文字’], ans:0 },
+advanced:  { q:‘麗江の旧市街が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘pingyao’, name:‘平遥の古城’, region:‘world’, type:‘cultural’,
+hint:‘明・清時代の街並みが完全な形で残る中国・山西省の世界遺産。’,
+questions:{
+beginner:  { q:‘明・清時代の街並みが完全に残る中国・山西省の世界遺産は？’, opts:[‘平遥の古城’,‘麗江の旧市街’,‘マカオの歴史地区’,‘敦煌莫高窟’], ans:0 },
+intermediate:{ q:‘平遥が清時代に中国の金融の中心地となった理由は？’, opts:[‘票号（金融機関）が集まる地であったため’,‘絹の産地だったため’,‘塩の取引所があったため’,‘皇帝の出身地だったため’], ans:0 },
+advanced:  { q:‘平遥の古城が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘mogao’, name:‘敦煌莫高窟’, region:‘world’, type:‘cultural’,
+hint:‘シルクロードのオアシス都市に造られた、仏教壁画と彫刻の宝庫、中国の世界遺産。’,
+questions:{
+beginner:  { q:‘シルクロードの砂漠に壁画と彫刻が残る中国・敦煌の世界遺産は？’, opts:[‘敦煌莫高窟’,‘平遥の古城’,‘麗江の旧市街’,‘北京と瀋陽の明・清朝の皇宮群’], ans:0 },
+intermediate:{ q:‘敦煌莫高窟の壁画が描かれ始めたのはいつ頃？’, opts:[‘4世紀頃’,‘8世紀頃’,‘2世紀頃’,‘10世紀頃’], ans:0 },
+advanced:  { q:‘敦煌莫高窟の石窟の数として最も近いものは？’, opts:[‘735窟’,‘300窟’,‘1000窟’,‘100窟’], ans:0 },
+}},
+{ id:‘emeishan’, name:‘峨眉山と楽山大仏’, region:‘world’, type:‘cultural’,
+hint:‘高さ71mの世界最大の石仏・楽山大仏がある中国・四川省の世界遺産。’,
+questions:{
+beginner:  { q:‘高さ71mの世界最大の石仏がある中国・四川省の世界遺産は？’, opts:[‘峨眉山と楽山大仏’,‘九寨溝の渓谷の景観と歴史地域’,‘武陵源の景観と歴史地域’,‘黄山’], ans:0 },
+intermediate:{ q:‘楽山大仏が建設された目的は？’, opts:[‘船の難所となる川の流れを鎮めるため’,‘皇帝を讃えるため’,‘仏教の布教のため’,‘観光のため’], ans:0 },
+advanced:  { q:‘楽山大仏の建設に着手したのはいつ？’, opts:[‘713年’,‘618年’,‘800年’,‘960年’], ans:0 },
+}},
+{ id:‘wudangshan’, name:‘武当山の古代建築物群’, region:‘world’, type:‘cultural’,
+hint:‘道教の聖地として知られる、武術「太極拳」の発祥とも伝わる中国の世界遺産。’,
+questions:{
+beginner:  { q:‘道教の聖地で太極拳の発祥とも伝わる中国の世界遺産は？’, opts:[‘武当山の古代建築物群’,‘峨眉山と楽山大仏’,‘敦煌莫高窟’,‘黄山’], ans:0 },
+intermediate:{ q:‘武当山が道教の聖地とされる理由は？’, opts:[‘玄武神（真武大帝）を祀る道場とされるため’,‘老子が修行した場所とされるため’,‘道教の開祖が生まれた場所のため’,‘最初の道観が建てられた場所のため’], ans:0 },
+advanced:  { q:‘武当山の古代建築物群が世界遺産に登録された年は？’, opts:[‘1994年’,‘1999年’,‘1987年’,‘2003年’], ans:0 },
+}},
+{ id:‘longmen’, name:‘龍門石窟’, region:‘world’, type:‘cultural’,
+hint:‘北魏から唐にかけて約400年かけて造られた仏教石窟群、中国・河南省の世界遺産。’,
+questions:{
+beginner:  { q:‘北魏から唐時代に造られた仏教石窟群がある中国・河南省の世界遺産は？’, opts:[‘龍門石窟’,‘敦煌莫高窟’,‘武当山の古代建築物群’,‘峨眉山と楽山大仏’], ans:0 },
+intermediate:{ q:‘龍門石窟の最大の仏像「盧舎那大仏」はどの時代に造られたか？’, opts:[‘唐時代’,‘北魏時代’,‘宋時代’,‘明時代’], ans:0 },
+advanced:  { q:‘龍門石窟が世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘taishan’, name:‘泰山’, region:‘world’, type:‘cultural’,
+hint:’「五岳の首」として皇帝が封禅の儀式を行った中国の聖なる山の世界遺産。’,
+questions:{
+beginner:  { q:‘中国の「五岳の首」として皇帝が祭祀を行った聖なる山の世界遺産は？’, opts:[‘泰山’,‘黄山’,‘峨眉山と楽山大仏’,‘武当山の古代建築物群’], ans:0 },
+intermediate:{ q:‘泰山で皇帝が行った「封禅」の儀式とは？’, opts:[‘天と地に皇帝の即位を報告する儀式’,‘雨乞いの儀式’,‘豊作祈願の儀式’,‘先祖への祈りの儀式’], ans:0 },
+advanced:  { q:‘泰山が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1994年’,‘2000年’], ans:0 },
+}},
+{ id:‘summer_palace’, name:‘頤和園’, region:‘world’, type:‘cultural’,
+hint:‘西太后が修復した離宮で、昆明湖と万寿山からなる中国・北京の世界遺産。’,
+questions:{
+beginner:  { q:‘西太后が修復した昆明湖がある北京の世界遺産は？’, opts:[‘頤和園’,‘北京と瀋陽の明・清朝の皇宮群’,‘万里の長城’,‘天壇’], ans:0 },
+intermediate:{ q:‘頤和園の整備に流用された資金の使途は？’, opts:[‘海軍の整備費’,‘軍事費全般’,‘国民の税金’,‘外国からの賠償金’], ans:0 },
+advanced:  { q:‘頤和園が世界遺産に登録された年は？’, opts:[‘1998年’,‘1993年’,‘2004年’,‘1987年’], ans:0 },
+}},
+{ id:‘tiantan’, name:‘天壇：北京の皇帝祭壇’, region:‘world’, type:‘cultural’,
+hint:‘皇帝が天に五穀豊穣を祈った祭壇、中国・北京の世界遺産。’,
+questions:{
+beginner:  { q:‘皇帝が天に五穀豊穣を祈った中国・北京の祭壇の世界遺産は？’, opts:[‘天壇：北京の皇帝祭壇’,‘頤和園’,‘北京と瀋陽の明・清朝の皇宮群’,‘万里の長城’], ans:0 },
+intermediate:{ q:‘天壇の代表的な建物「祈年殿」の特徴は？’, opts:[‘3層の円形の屋根を持つ木造建築’,‘四角い石造りの建物’,‘ドーム状の屋根の建物’,‘塔状の建物’], ans:0 },
+advanced:  { q:‘天壇が世界遺産に登録された年は？’, opts:[‘1998年’,‘1993年’,‘2004年’,‘1987年’], ans:0 },
+}},
+{ id:‘lushan’, name:‘廬山国立公園’, region:‘world’, type:‘cultural’,
+hint:‘中国の文人や詩人に愛された霊山で、文化的景観として登録された世界遺産。’,
+questions:{
+beginner:  { q:‘中国の文人・詩人に愛された霊山として有名な世界遺産は？’, opts:[‘廬山国立公園’,‘黄山’,‘泰山’,‘峨眉山と楽山大仏’], ans:0 },
+intermediate:{ q:‘廬山を詠んだ有名な唐の詩人は？’, opts:[‘李白’,‘杜甫’,‘白居易’,‘王維’], ans:0 },
+advanced:  { q:‘廬山が世界遺産に登録された年は？’, opts:[‘1996年’,‘1993年’,‘2000年’,‘1987年’], ans:0 },
+}},
+{ id:‘jiuzhai2’, name:‘黄龍の景観地域と歴史的関心地区’, region:‘world’, type:‘natural’,
+hint:‘石灰石段状の池が連なる神秘的な景観の中国・四川省の世界遺産。’,
+questions:{
+beginner:  { q:‘石灰石段状の池が連なる神秘的な中国・四川省の世界遺産は？’, opts:[‘黄龍の景観地域と歴史的関心地区’,‘九寨溝の渓谷の景観と歴史地域’,‘武陵源の景観と歴史地域’,‘黄山’], ans:0 },
+intermediate:{ q:‘黄龍の池が色鮮やかな理由は？’, opts:[‘炭酸カルシウムの沈殿によるトラバーチンの形成’,‘藻類の繁殖’,‘鉱物成分’,‘反射光’], ans:0 },
+advanced:  { q:‘黄龍の景観地域が世界遺産に登録された年は？’, opts:[‘1992年’,‘1996年’,‘2000年’,‘1988年’], ans:0 },
+}},
+{ id:‘wuyishan’, name:‘武夷山’, region:‘world’, type:‘natural’,
+hint:‘中国茶の産地として有名な丹霞地形の奇峰と清流が美しい、中国・福建省の世界遺産。’,
+questions:{
+beginner:  { q:‘中国茶の産地として有名な丹霞地形の奇峰がある中国・福建省の世界遺産は？’, opts:[‘武夷山’,‘黄山’,‘廬山国立公園’,‘泰山’], ans:0 },
+intermediate:{ q:‘武夷山で生産される有名な中国茶は？’, opts:[‘武夷岩茶（烏龍茶）’,‘龍井茶’,‘普洱茶’,‘碧螺春’], ans:0 },
+advanced:  { q:‘武夷山が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘2005年’,‘1987年’], ans:0 },
+}},
+{ id:‘chengjiang’, name:‘澄江の化石産地’, region:‘world’, type:‘natural’,
+hint:‘約5億2000万年前のカンブリア紀の生物化石が大量に発見された中国の世界遺産。’,
+questions:{
+beginner:  { q:‘約5億年前のカンブリア紀の生物化石が発見された中国の世界遺産は？’, opts:[‘澄江の化石産地’,‘武夷山’,‘黄龍の景観地域と歴史的関心地区’,‘黄山’], ans:0 },
+intermediate:{ q:‘カンブリア紀に起きた生物多様性の爆発的増加を何というか？’, opts:[‘カンブリア爆発’,‘ビッグバン’,‘大絶滅’,‘大分化’], ans:0 },
+advanced:  { q:‘澄江の化石産地が世界遺産に登録された年は？’, opts:[‘2012年’,‘2005年’,‘2009年’,‘2016年’], ans:0 },
+}},
+{ id:‘panda’, name:‘四川省のジャイアントパンダ保護区群’, region:‘world’, type:‘natural’,
+hint:‘野生のジャイアントパンダの約30%が生息する中国・四川省の世界遺産。’,
+questions:{
+beginner:  { q:‘野生のジャイアントパンダが生息する中国・四川省の世界遺産は？’, opts:[‘四川省のジャイアントパンダ保護区群’,‘九寨溝の渓谷の景観と歴史地域’,‘武陵源の景観と歴史地域’,‘黄龍の景観地域と歴史的関心地区’], ans:0 },
+intermediate:{ q:‘ジャイアントパンダの主食は？’, opts:[‘竹’,‘木の実’,‘昆虫’,‘果物’], ans:0 },
+advanced:  { q:‘四川省のジャイアントパンダ保護区群が世界遺産に登録された年は？’, opts:[‘2006年’,‘2001年’,‘2010年’,‘1995年’], ans:0 },
+}},
+{ id:‘bacuit’, name:‘トゥバタハ岩礁自然公園’, region:‘world’, type:‘natural’,
+hint:‘サンゴ礁の生態系が豊かなフィリピン・パラワン島沖の世界遺産。’,
+questions:{
+beginner:  { q:‘フィリピン・パラワン島沖にあるサンゴ礁が豊かな世界遺産は？’, opts:[‘トゥバタハ岩礁自然公園’,‘プエルト＝プリンセサ地下河川国立公園’,‘フィリピンのコルディリェーラ棚田群’,‘ヴィガン歴史都市’], ans:0 },
+intermediate:{ q:‘トゥバタハ岩礁が保護されている主な理由は？’, opts:[‘サンゴ礁の生物多様性の高さ’,‘水の透明度の高さ’,‘面積の大きさ’,‘観光資源としての価値’], ans:0 },
+advanced:  { q:‘トゥバタハ岩礁自然公園が世界遺産に登録された年は？’, opts:[‘1993年’,‘1987年’,‘2000年’,‘2005年’], ans:0 },
+}},
+{ id:‘kinabalu’, name:‘キナバル公園’, region:‘world’, type:‘natural’,
+hint:‘東南アジア最高峰のキナバル山（4095m）があるマレーシアの世界遺産。’,
+questions:{
+beginner:  { q:‘東南アジア最高峰のキナバル山があるマレーシアの世界遺産は？’, opts:[‘キナバル公園’,‘グヌン・ムル国立公園’,‘ペナン島のジョージタウン’,‘マラッカ海峡の歴史都市’], ans:0 },
+intermediate:{ q:‘キナバル山の標高として最も近いものは？’, opts:[‘4095m’,‘3000m’,‘5000m’,‘2500m’], ans:0 },
+advanced:  { q:‘キナバル公園が世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘gunung_mulu’, name:‘グヌン・ムル国立公園’, region:‘world’, type:‘natural’,
+hint:‘世界最大の洞窟ホールを持つ鍾乳洞があるマレーシア・ボルネオの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大の洞窟ホールがあるマレーシア・ボルネオの世界遺産は？’, opts:[‘グヌン・ムル国立公園’,‘キナバル公園’,‘タマン・ネガラ国立公園’,‘ダナム・バレー’], ans:0 },
+intermediate:{ q:‘グヌン・ムルにある世界最大の洞窟ホールの名前は？’, opts:[‘サラワク・チェンバー’,‘ルシンケーブ’,‘ウィンド・ケーブ’,‘デア・ケーブ’], ans:0 },
+advanced:  { q:‘グヌン・ムル国立公園が世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘george_town’, name:‘マラッカとジョージタウン、マラッカ海峡の歴史都市群’, region:‘world’, type:‘cultural’,
+hint:‘ポルトガル・オランダ・イギリスの植民地時代の建築が残るマレーシアの世界遺産。’,
+questions:{
+beginner:  { q:‘ポルトガル・オランダ・イギリスの植民地建築が残るマレーシアの世界遺産は？’, opts:[‘マラッカとジョージタウン、マラッカ海峡の歴史都市群’,‘キナバル公園’,‘グヌン・ムル国立公園’,‘バトゥ洞窟’], ans:0 },
+intermediate:{ q:‘マラッカが16世紀に重要だった理由は？’, opts:[‘アジア最大の交易港だったため’,‘中国との唯一の貿易港だったため’,‘イスラム教の布教拠点だったため’,‘香辛料の産地だったため’], ans:0 },
+advanced:  { q:‘マラッカとジョージタウンが世界遺産に登録された年は？’, opts:[‘2008年’,‘2000年’,‘2013年’,‘1995年’], ans:0 },
+}},
+{ id:‘sangiran’, name:‘サンギラン初期人類遺跡’, region:‘world’, type:‘cultural’,
+hint:‘ジャワ原人の化石が大量に発見されたインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘ジャワ原人の化石が大量に発見されたインドネシアの世界遺産は？’, opts:[‘サンギラン初期人類遺跡’,‘ボロブドゥール寺院遺跡群’,‘プランバナン寺院遺跡群’,‘コモド国立公園’], ans:0 },
+intermediate:{ q:‘ジャワ原人の学名は？’, opts:[‘ホモ・エレクトス’,‘ホモ・ハビリス’,‘ホモ・ネアンデルタレンシス’,‘ホモ・フローレシエンシス’], ans:0 },
+advanced:  { q:‘サンギラン初期人類遺跡が世界遺産に登録された年は？’, opts:[‘1996年’,‘1991年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘prambanan’, name:‘プランバナン寺院遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘東南アジア最大のヒンドゥー教寺院遺跡群があるインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘東南アジア最大のヒンドゥー教寺院遺跡があるインドネシアの世界遺産は？’, opts:[‘プランバナン寺院遺跡群’,‘ボロブドゥール寺院遺跡群’,‘サンギラン初期人類遺跡’,‘コモド国立公園’], ans:0 },
+intermediate:{ q:‘プランバナンのメイン3つの塔は何の神を祀るか？’, opts:[‘ブラフマー・ヴィシュヌ・シヴァ’,‘インドラ・ヴァルナ・アグニ’,‘ガネーシャ・スカンダ・カーリー’,‘クリシュナ・ラーマ・ハヌマーン’], ans:0 },
+advanced:  { q:‘プランバナン寺院遺跡群が世界遺産に登録された年は？’, opts:[‘1991年’,‘1987年’,‘1996年’,‘2000年’], ans:0 },
+}},
+{ id:‘tropical_rainforest’, name:‘スマトラの熱帯雨林遺産’, region:‘world’, type:‘natural’,
+hint:‘スマトラトラやスマトラオランウータンなどの絶滅危惧種が生息するインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘スマトラトラやオランウータンが生息するインドネシアの世界遺産は？’, opts:[‘スマトラの熱帯雨林遺産’,‘コモド国立公園’,‘ロレンツ国立公園’,‘ウジュン・クロン国立公園’], ans:0 },
+intermediate:{ q:‘スマトラの熱帯雨林が危機遺産に指定された主な理由は？’, opts:[‘森林伐採・農地転換・密猟’,‘火山噴火’,‘洪水’,‘観光客の増加’], ans:0 },
+advanced:  { q:‘スマトラの熱帯雨林遺産が世界遺産に登録された年は？’, opts:[‘2004年’,‘1998年’,‘2009年’,‘1993年’], ans:0 },
+}},
+{ id:‘lorentz’, name:‘ロレンツ国立公園’, region:‘world’, type:‘natural’,
+hint:‘氷河から熱帯雨林まで多様な生態系が共存するインドネシア・パプアの世界遺産。’,
+questions:{
+beginner:  { q:‘氷河から熱帯雨林まで多様な生態系があるインドネシア・パプアの世界遺産は？’, opts:[‘ロレンツ国立公園’,‘コモド国立公園’,‘スマトラの熱帯雨林遺産’,‘ウジュン・クロン国立公園’], ans:0 },
+intermediate:{ q:‘ロレンツ国立公園の最高峰の名称は？’, opts:[‘プンチャック・ジャヤ（カルステンツ山）’,‘エルツベルク山’,‘ウィルヘルミナ山’,‘ルース山’], ans:0 },
+advanced:  { q:‘ロレンツ国立公園が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘2005年’,‘2010年’], ans:0 },
+}},
+{ id:‘ujung_kulon’, name:‘ウジュン・クロン国立公園’, region:‘world’, type:‘natural’,
+hint:‘絶滅危惧種のジャワサイの最後の生息地があるインドネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘絶滅危惧種のジャワサイの最後の生息地があるインドネシアの世界遺産は？’, opts:[‘ウジュン・クロン国立公園’,‘コモド国立公園’,‘スマトラの熱帯雨林遺産’,‘ロレンツ国立公園’], ans:0 },
+intermediate:{ q:‘ジャワサイの現在の生息数として最も近いものは？’, opts:[‘約60〜70頭’,‘約500頭’,‘約10頭’,‘約200頭’], ans:0 },
+advanced:  { q:‘ウジュン・クロン国立公園が世界遺産に登録された年は？’, opts:[‘1991年’,‘1985年’,‘1998年’,‘2003年’], ans:0 },
+}},
+{ id:‘antigua_guatemala’, name:‘アンティグア・グアテマラ’, region:‘world’, type:‘cultural’,
+hint:‘スペイン植民地時代の建築が残るグアテマラの旧首都の世界遺産。’,
+questions:{
+beginner:  { q:‘スペイン植民地時代の建築が残るグアテマラの旧首都の世界遺産は？’, opts:[‘アンティグア・グアテマラ’,‘ティカル国立公園’,‘キリグア考古遺跡公園’,‘マヤ遺跡群’], ans:0 },
+intermediate:{ q:‘アンティグアが旧首都となった理由は？’, opts:[‘大地震で被害を受け現在の首都に遷都したため’,‘植民地支配の終わりとともに移転したため’,‘火山噴火で被害を受けたため’,‘人口増加のため’], ans:0 },
+advanced:  { q:‘アンティグア・グアテマラが世界遺産に登録された年は？’, opts:[‘1979年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘tikal’, name:‘ティカル国立公園’, region:‘world’, type:‘cultural’,
+hint:‘密林の中に巨大なマヤ文明のピラミッドが残るグアテマラの世界遺産。’,
+questions:{
+beginner:  { q:‘密林の中に巨大なマヤのピラミッドが残るグアテマラの世界遺産は？’, opts:[‘ティカル国立公園’,‘アンティグア・グアテマラ’,‘キリグア考古遺跡公園’,‘チチェン・イッツァ’], ans:0 },
+intermediate:{ q:‘ティカルが最盛期を迎えたのはいつ頃？’, opts:[‘4〜9世紀’,‘1〜3世紀’,‘10〜12世紀’,‘14〜16世紀’], ans:0 },
+advanced:  { q:‘ティカル国立公園が世界遺産に登録された年は？’, opts:[‘1979年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘chichen_itza’, name:‘古代都市チチェン・イッツァ’, region:‘world’, type:‘cultural’,
+hint:‘羽毛の蛇ククルカンのピラミッドで有名なマヤ文明の遺跡、メキシコの世界遺産。’,
+questions:{
+beginner:  { q:‘羽毛の蛇のピラミッドで有名なマヤ文明の遺跡、メキシコの世界遺産は？’, opts:[‘古代都市チチェン・イッツァ’,‘テオティワカン古代都市’,‘モンテ・アルバン考古遺跡地帯’,‘パレンケ考古遺跡地帯と国立公園’], ans:0 },
+intermediate:{ q:‘チチェン・イッツァのピラミッド「エル・カスティーヨ」の階段の数は？’, opts:[‘365段’,‘100段’,‘500段’,‘200段’], ans:0 },
+advanced:  { q:‘春分・秋分の日にエル・カスティーヨで見られる現象は？’, opts:[‘光と影で蛇が降りてくるように見える’,‘日没時に黄金色に輝く’,‘頂上から影が消える’,‘特定の部屋に光が差し込む’], ans:0 },
+}},
+{ id:‘teotihuacan’, name:‘テオティワカン古代都市’, region:‘world’, type:‘cultural’,
+hint:’「神々の都」を意味する太陽と月のピラミッドで有名なメキシコの世界遺産。’,
+questions:{
+beginner:  { q:‘太陽と月のピラミッドがある「神々の都」メキシコの世界遺産は？’, opts:[‘テオティワカン古代都市’,‘古代都市チチェン・イッツァ’,‘モンテ・アルバン考古遺跡地帯’,‘パレンケ考古遺跡地帯と国立公園’], ans:0 },
+intermediate:{ q:‘テオティワカンが建設されたのはいつ頃か？’, opts:[‘紀元前200年〜紀元後600年頃’,‘1000〜1400年頃’,‘3000年前頃’,‘14〜16世紀’], ans:0 },
+advanced:  { q:‘太陽のピラミッドの高さとして最も近いものは？’, opts:[‘約65m’,‘約30m’,‘約100m’,‘約150m’], ans:0 },
+}},
+{ id:‘oaxaca’, name:‘オアハカの歴史地区とモンテ・アルバン考古遺跡地帯’, region:‘world’, type:‘cultural’,
+hint:‘サポテカ文明の聖地モンテ・アルバンとスペイン植民地建築が残るメキシコの世界遺産。’,
+questions:{
+beginner:  { q:‘サポテカ文明のモンテ・アルバンとスペイン建築が残るメキシコの世界遺産は？’, opts:[‘オアハカの歴史地区とモンテ・アルバン考古遺跡地帯’,‘テオティワカン古代都市’,‘古代都市チチェン・イッツァ’,‘パレンケ考古遺跡地帯と国立公園’], ans:0 },
+intermediate:{ q:‘モンテ・アルバンはどの文明の遺跡か？’, opts:[‘サポテカ文明’,‘マヤ文明’,‘アステカ文明’,‘オルメカ文明’], ans:0 },
+advanced:  { q:‘オアハカの歴史地区とモンテ・アルバンが世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},,
+
+{ id:‘palenque’, name:‘パレンケ考古遺跡地帯と国立公園’, region:‘world’, type:‘cultural’,
+hint:‘密林に埋もれたマヤ文明の都市遺跡、メキシコの世界遺産。’,
+questions:{
+beginner:  { q:‘密林に埋もれたマヤ文明の都市遺跡があるメキシコの世界遺産は？’, opts:[‘パレンケ考古遺跡地帯と国立公園’,‘テオティワカン古代都市’,‘古代都市チチェン・イッツァ’,‘オアハカの歴史地区とモンテ・アルバン考古遺跡地帯’], ans:0 },
+intermediate:{ q:‘パレンケで有名な支配者「赤の女王」と「パカル王」の特徴は？’, opts:[‘精巧な棺と副葬品が発見されたこと’,‘生け贄の儀式を行ったこと’,‘天文学的知識が高かったこと’,‘大規模な交易ネットワークを築いたこと’], ans:0 },
+advanced:  { q:‘パレンケが世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘monte_alban’, name:‘エル・タヒン考古遺跡地帯’, region:‘world’, type:‘cultural’,
+hint:‘トトナク文明の都市遺跡で「ニッチのピラミッド」が有名なメキシコの世界遺産。’,
+questions:{
+beginner:  { q:’「ニッチのピラミッド」で有名なトトナク文明の遺跡、メキシコの世界遺産は？’, opts:[‘エル・タヒン考古遺跡地帯’,‘テオティワカン古代都市’,‘古代都市チチェン・イッツァ’,‘パレンケ考古遺跡地帯と国立公園’], ans:0 },
+intermediate:{ q:‘トトナク文明はどの地域で栄えたか？’, opts:[‘メキシコ湾岸のベラクルス地方’,‘ユカタン半島’,‘オアハカ州’,‘メキシコシティ周辺’], ans:0 },
+advanced:  { q:‘エル・タヒン考古遺跡地帯が世界遺産に登録された年は？’, opts:[‘1992年’,‘1987年’,‘1998年’,‘2004年’], ans:0 },
+}},
+{ id:‘copper_canyon’, name:‘シアン・カアン’, region:‘world’, type:‘natural’,
+hint:‘マングローブ・熱帯雨林・珊瑚礁が一体となるメキシコ・ユカタン半島の世界遺産。’,
+questions:{
+beginner:  { q:‘マングローブ・熱帯雨林・珊瑚礁が一体となるメキシコの世界遺産は？’, opts:[‘シアン・カアン’,‘バヒア・デ・ロス・アンヘレス’,‘エル・ビスカイノの鯨保護区’,‘レビジャヒヘド諸島’], ans:0 },
+intermediate:{ q:’「シアン・カアン」とはマヤ語でどういう意味か？’, opts:[‘空が生まれる場所’,‘海と空の出会い’,‘神聖な水’,‘自然の宝庫’], ans:0 },
+advanced:  { q:‘シアン・カアンが世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1995年’,‘2000年’], ans:0 },
+}},
+{ id:‘cartagena’, name:‘カルタヘナの港・要塞・歴史的建造物群’, region:‘world’, type:‘cultural’,
+hint:‘カリブ海の宝石と呼ばれる植民地時代の城壁都市、コロンビアの世界遺産。’,
+questions:{
+beginner:  { q:‘カリブ海沿岸に城壁が残るコロンビアの植民地時代の世界遺産は？’, opts:[‘カルタヘナの港・要塞・歴史的建造物群’,‘ロス・カティオス国立公園’,‘サン・アグスティン考古公園’,‘ティエラデントロ国立考古公園’], ans:0 },
+intermediate:{ q:‘カルタヘナが城壁で囲まれた主な理由は？’, opts:[‘海賊の攻撃から守るため’,‘スペイン植民地支配の象徴として’,‘洪水対策のため’,‘軍事戦略上の理由から’], ans:0 },
+advanced:  { q:‘カルタヘナの港・要塞・歴史的建造物群が世界遺産に登録された年は？’, opts:[‘1984年’,‘1991年’,‘1979年’,‘1998年’], ans:0 },
+}},
+{ id:‘galapagos2’, name:‘マヌ国立公園’, region:‘world’, type:‘natural’,
+hint:‘地球上で最も生物多様性が高い地域のひとつ、ペルー・アマゾンの世界遺産。’,
+questions:{
+beginner:  { q:‘地球最高レベルの生物多様性を誇るペルー・アマゾンの世界遺産は？’, opts:[‘マヌ国立公園’,‘ガラパゴス諸島’,‘イグアス国立公園（アルゼンチン・ブラジル）’,‘ナスカとフマーナ平原の地上絵’], ans:0 },
+intermediate:{ q:‘マヌ国立公園の特徴として正しいのは？’, opts:[‘アンデス山脈から熱帯雨林まで多様な標高帯を持つ’,‘完全に海抜ゼロに近い平地にある’,‘砂漠と熱帯雨林が隣接する’,‘高山湖沼が多い’], ans:0 },
+advanced:  { q:‘マヌ国立公園が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1980年’,‘2000年’], ans:0 },
+}},
+{ id:‘rio’, name:‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’, region:‘world’, type:‘cultural’,
+hint:‘コルコバードのキリスト像とリオの都市景観が文化的景観として登録されたブラジルの世界遺産。’,
+questions:{
+beginner:  { q:‘コルコバードのキリスト像で有名なブラジルの都市景観の世界遺産は？’, opts:[‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’,‘ブラジリアの都市’,‘オウロ・プレトの歴史都市’,‘サン・ルイスの歴史地区’], ans:0 },
+intermediate:{ q:‘コルコバードのキリスト像の高さ（台座含む）として最も近いものは？’, opts:[‘約38m’,‘約20m’,‘約60m’,‘約10m’], ans:0 },
+advanced:  { q:‘リオ・デ・ジャネイロが世界遺産に登録された年は？’, opts:[‘2012年’,‘2007年’,‘2016年’,‘2000年’], ans:0 },
+}},
+{ id:‘iguacu’, name:‘イグアス国立公園（ブラジル）’, region:‘world’, type:‘natural’,
+hint:‘世界三大瀑布のひとつ、ブラジル側からのイグアスの滝の世界遺産。’,
+questions:{
+beginner:  { q:‘世界三大瀑布のひとつ、ブラジル側のイグアスの滝の世界遺産は？’, opts:[‘イグアス国立公園（ブラジル）’,‘アマゾンの熱帯雨林保護区群’,‘パンタナール自然保護区’,‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’], ans:0 },
+intermediate:{ q:‘イグアスの滝のある国は何カ国か？’, opts:[‘2カ国（ブラジルとアルゼンチン）’,‘1カ国’,‘3カ国’,‘4カ国’], ans:0 },
+advanced:  { q:‘イグアス国立公園（ブラジル）が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘pantanal’, name:‘パンタナール自然保護区’, region:‘world’, type:‘natural’,
+hint:‘世界最大の熱帯湿地帯でジャガーが生息するブラジルの世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大の熱帯湿地帯でジャガーが有名なブラジルの世界遺産は？’, opts:[‘パンタナール自然保護区’,‘アマゾンの熱帯雨林保護区群’,‘イグアス国立公園（ブラジル）’,‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’], ans:0 },
+intermediate:{ q:‘パンタナール湿地帯の面積として最も近いものは？’, opts:[‘約15万km²’,‘約5万km²’,‘約50万km²’,‘約1万km²’], ans:0 },
+advanced:  { q:‘パンタナール自然保護区が世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘ouro_preto’, name:‘オウロ・プレトの歴史都市’, region:‘world’, type:‘cultural’,
+hint:‘18世紀のブラジル・ゴールドラッシュで栄えたバロック建築の宝庫の世界遺産。’,
+questions:{
+beginner:  { q:‘18世紀の金採掘で栄えたバロック建築が残るブラジルの世界遺産は？’, opts:[‘オウロ・プレトの歴史都市’,‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’,‘ブラジリアの都市’,‘サン・ルイスの歴史地区’], ans:0 },
+intermediate:{ q:’「オウロ・プレト」をポルトガル語で訳すと？’, opts:[‘黒い金’,‘白い黄金’,‘古い金山’,‘金の都’], ans:0 },
+advanced:  { q:‘オウロ・プレトの歴史都市が世界遺産に登録された年は？’, opts:[‘1980年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘salvador’, name:‘サルヴァドール・デ・バイアの歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘アフリカの文化と影響が色濃く残るブラジル最初の首都の世界遺産。’,
+questions:{
+beginner:  { q:‘アフリカ文化の影響が色濃いブラジル最初の首都の世界遺産は？’, opts:[‘サルヴァドール・デ・バイアの歴史地区’,‘オウロ・プレトの歴史都市’,‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’,‘ブラジリアの都市’], ans:0 },
+intermediate:{ q:‘サルヴァドールがアフリカ文化の影響を強く受けた理由は？’, opts:[‘大西洋奴隷貿易の主要な受け入れ港だったため’,‘アフリカとの距離が近いため’,‘アフリカからの移民が多いため’,‘ポルトガル王室の政策のため’], ans:0 },
+advanced:  { q:‘サルヴァドール・デ・バイアが世界遺産に登録された年は？’, opts:[‘1985年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘brasilia’, name:‘ブラジリアの都市’, region:‘world’, type:‘cultural’,
+hint:‘20世紀に計画的に建設された首都、建築家ニーマイヤーの傑作が並ぶブラジルの世界遺産。’,
+questions:{
+beginner:  { q:‘20世紀に計画的に建設された建築家ニーマイヤーの傑作が並ぶブラジルの首都の世界遺産は？’, opts:[‘ブラジリアの都市’,‘リオ・デ・ジャネイロ：山と海の間のカリオカの景観’,‘オウロ・プレトの歴史都市’,‘サルヴァドール・デ・バイアの歴史地区’], ans:0 },
+intermediate:{ q:‘ブラジリアの都市計画の特徴は？’, opts:[‘飛行機の形をした都市設計’,‘碁盤の目状の道路’,‘円形の都市設計’,‘星形の都市設計’], ans:0 },
+advanced:  { q:‘ブラジリアの都市が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1980年’,‘2000年’], ans:0 },
+}},
+{ id:‘torres_del_paine’, name:‘ロス・グラシアレス’, region:‘world’, type:‘natural’,
+hint:‘ペリト・モレノ氷河など巨大な氷河群があるアルゼンチン・パタゴニアの世界遺産。’,
+questions:{
+beginner:  { q:‘ペリト・モレノ氷河で有名なアルゼンチン・パタゴニアの世界遺産は？’, opts:[‘ロス・グラシアレス’,‘イグアス国立公園（アルゼンチン・ブラジル）’,‘パンタナール自然保護区’,‘マヌ国立公園’], ans:0 },
+intermediate:{ q:‘ペリト・モレノ氷河が珍しい理由は？’, opts:[‘現在も前進し続けている世界最大級の氷河のひとつだから’,‘色が青いから’,‘氷が特別に透明だから’,‘温泉が近くにあるから’], ans:0 },
+advanced:  { q:‘ロス・グラシアレスが世界遺産に登録された年は？’, opts:[‘1981年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘valparaiso’, name:‘バルパライソの海港都市の歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘色とりどりの家々が丘に広がる「チリの宝石」チリの世界遺産。’,
+questions:{
+beginner:  { q:‘色とりどりの家々が丘に広がる「チリの宝石」と呼ばれる世界遺産は？’, opts:[‘バルパライソの海港都市の歴史地区’,‘ラパ・ヌイ国立公園’,‘ロス・グラシアレス’,‘ナスカとフマーナ平原の地上絵’], ans:0 },
+intermediate:{ q:‘バルパライソが19世紀に繁栄した主な理由は？’, opts:[‘パナマ運河開通前の南米西岸航路の要衝だったため’,‘銀の産地だったため’,‘スペインの植民地首都だったため’,‘ワイン産地として有名だったため’], ans:0 },
+advanced:  { q:‘バルパライソの海港都市が世界遺産に登録された年は？’, opts:[‘2003年’,‘1998年’,‘2007年’,‘2010年’], ans:0 },
+}},
+{ id:‘atacama’, name:‘チロエの教会群’, region:‘world’, type:‘cultural’,
+hint:‘先住民とスペイン宣教師が融合した独特の木造教会が残るチリの世界遺産。’,
+questions:{
+beginner:  { q:‘先住民文化とスペイン宣教師の影響が融合した木造教会があるチリの世界遺産は？’, opts:[‘チロエの教会群’,‘バルパライソの海港都市の歴史地区’,‘ラパ・ヌイ国立公園’,‘アタカマ砂漠の聖地’], ans:0 },
+intermediate:{ q:‘チロエ島の教会が独特な理由は？’, opts:[‘木造で建てられ、湿った気候に適した構造を持つため’,‘石造りで非常に古いため’,‘地下に造られているため’,‘移動可能な構造のため’], ans:0 },
+advanced:  { q:‘チロエの教会群が世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘qhapaq_nan’, name:‘カパック・ニャン、アンデスの道路網’, region:‘world’, type:‘cultural’,
+hint:‘インカ帝国が整備した3万km以上に及ぶ道路網の世界遺産。’,
+questions:{
+beginner:  { q:‘インカ帝国が整備した3万km以上の道路網の世界遺産は？’, opts:[‘カパック・ニャン、アンデスの道路網’,‘マチュピチュの歴史保護区’,‘ナスカとフマーナ平原の地上絵’,‘ティワナク：ティワナク文化の精神的・政治的中心地’], ans:0 },
+intermediate:{ q:‘カパック・ニャンが整備された主な目的は？’, opts:[‘軍事・行政・物資輸送のため’,‘観光のため’,‘農業用水の管理のため’,‘宗教的巡礼のため’], ans:0 },
+advanced:  { q:‘カパック・ニャンが世界遺産に登録された年は？’, opts:[‘2014年’,‘2007年’,‘2010年’,‘2018年’], ans:0 },
+}},
+{ id:‘tiwanaku’, name:‘ティワナク：ティワナク文化の精神的・政治的中心地’, region:‘world’, type:‘cultural’,
+hint:‘インカ以前に栄えたティワナク文明の都市遺跡、ボリビアの世界遺産。’,
+questions:{
+beginner:  { q:‘インカ文明以前に栄えたティワナク文明の遺跡があるボリビアの世界遺産は？’, opts:[‘ティワナク：ティワナク文化の精神的・政治的中心地’,‘マチュピチュの歴史保護区’,‘ナスカとフマーナ平原の地上絵’,‘カパック・ニャン、アンデスの道路網’], ans:0 },
+intermediate:{ q:‘ティワナクが栄えた時期はいつか？’, opts:[‘500〜1000年頃’,‘2000〜1500年前’,‘1200〜1500年頃’,‘3000〜4000年前’], ans:0 },
+advanced:  { q:‘ティワナクが世界遺産に登録された年は？’, opts:[‘2000年’,‘1994年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘jesuit_missions’, name:‘グアラニー族のイエズス会伝道所群’, region:‘world’, type:‘cultural’,
+hint:‘17〜18世紀にアルゼンチン・ブラジル・パラグアイに建設されたイエズス会の伝道所遺跡群。’,
+questions:{
+beginner:  { q:‘南米のアルゼンチン・ブラジル・パラグアイにあるイエズス会の伝道所遺跡の世界遺産は？’, opts:[‘グアラニー族のイエズス会伝道所群’,‘ティワナク：ティワナク文化の精神的・政治的中心地’,‘カパック・ニャン、アンデスの道路網’,‘マチュピチュの歴史保護区’], ans:0 },
+intermediate:{ q:‘イエズス会の伝道所（ミッション）の目的は？’, opts:[‘先住民をキリスト教に改宗させ保護するため’,‘植民地の経営のため’,‘農業技術の普及のため’,‘交易拠点の設置のため’], ans:0 },
+advanced:  { q:‘このイエズス会伝道所群が世界遺産に登録された年は？’, opts:[‘1983年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘monteverde’, name:‘ダリエン国立公園’, region:‘world’, type:‘natural’,
+hint:‘南北アメリカ大陸をつなぐパナマの密林地帯の世界遺産。’,
+questions:{
+beginner:  { q:‘南北アメリカ大陸の境界に位置するパナマの密林の世界遺産は？’, opts:[‘ダリエン国立公園’,‘ラ・アミスタッド国際公園’,‘コイバ国立公園’,‘ソベラニア国立公園’], ans:0 },
+intermediate:{ q:‘ダリエン地峡が有名な理由は？’, opts:[‘パンアメリカン・ハイウェイが途切れる場所だから’,‘最も古い密林だから’,‘世界最大の蝶が生息するから’,‘川が多いから’], ans:0 },
+advanced:  { q:‘ダリエン国立公園が世界遺産に登録された年は？’, opts:[‘1981年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘belize_reef’, name:‘ベリーズのバリア・リーフ保護区’, region:‘world’, type:‘natural’,
+hint:‘北半球最大のサンゴ礁とグレート・ブルー・ホールで有名なベリーズの世界遺産。’,
+questions:{
+beginner:  { q:‘グレート・ブルー・ホールで有名な北半球最大のサンゴ礁があるベリーズの世界遺産は？’, opts:[‘ベリーズのバリア・リーフ保護区’,‘ダリエン国立公園’,‘ラ・アミスタッド国際公園’,‘コパン考古遺跡’], ans:0 },
+intermediate:{ q:‘グレート・ブルー・ホールとは何か？’, opts:[‘海底に沈んだ巨大な洞窟（青の洞穴）’,‘珊瑚礁に囲まれた青い潟湖’,‘深海の噴火孔’,‘海中の青い泉’], ans:0 },
+advanced:  { q:‘ベリーズのバリア・リーフ保護区が世界遺産に登録された年は？’, opts:[‘1996年’,‘1991年’,‘2003年’,‘2007年’], ans:0 },
+}},
+{ id:‘copan’, name:‘コパンのマヤ遺跡’, region:‘world’, type:‘cultural’,
+hint:‘精巧な彫刻と石碑で知られる「マヤのパリ」と呼ばれるホンジュラスの世界遺産。’,
+questions:{
+beginner:  { q:‘精巧な彫刻で「マヤのパリ」と呼ばれるホンジュラスのマヤ遺跡の世界遺産は？’, opts:[‘コパンのマヤ遺跡’,‘ベリーズのバリア・リーフ保護区’,‘ティカル国立公園’,‘古代都市チチェン・イッツァ’], ans:0 },
+intermediate:{ q:‘コパンが「マヤのパリ」と呼ばれる理由は？’, opts:[‘芸術的な彫刻と石碑が豊富なため’,‘最大のマヤ都市だったため’,‘最も繁栄した都市だったため’,‘天文学の中心地だったため’], ans:0 },
+advanced:  { q:‘コパンのマヤ遺跡が世界遺産に登録された年は？’, opts:[‘1980年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘havana’, name:‘ハバナの旧市街とその要塞群’, region:‘world’, type:‘cultural’,
+hint:‘スペイン植民地時代の建築と要塞が残るキューバの首都の世界遺産。’,
+questions:{
+beginner:  { q:‘スペイン植民地時代の建築と要塞が残るキューバの首都の世界遺産は？’, opts:[‘ハバナの旧市街とその要塞群’,‘トリニダとロス・インヘニオスの谷’,‘カマグエイの歴史地区’,‘サンティアゴ・デ・クーバの考古遺跡’], ans:0 },
+intermediate:{ q:‘ハバナが植民地時代に重要だった主な理由は？’, opts:[‘カリブ海貿易の中継港として機能したため’,‘砂糖の産地として有名だったため’,‘スペインの軍事拠点だったため’,‘タバコの産地だったため’], ans:0 },
+advanced:  { q:‘ハバナの旧市街が世界遺産に登録された年は？’, opts:[‘1982年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘trinidad_cuba’, name:‘トリニダとロス・インヘニオスの谷’, region:‘world’, type:‘cultural’,
+hint:‘砂糖産業で栄えた18〜19世紀の植民地都市の建築が残るキューバの世界遺産。’,
+questions:{
+beginner:  { q:‘砂糖産業で栄えた植民地都市の建築が残るキューバの世界遺産は？’, opts:[‘トリニダとロス・インヘニオスの谷’,‘ハバナの旧市街とその要塞群’,‘カマグエイの歴史地区’,‘ビニャーレス渓谷’], ans:0 },
+intermediate:{ q:‘トリニダが繁栄した主な産業は？’, opts:[‘砂糖生産（サトウキビ栽培）’,‘タバコ生産’,‘金採掘’,‘漁業’], ans:0 },
+advanced:  { q:‘トリニダとロス・インヘニオスの谷が世界遺産に登録された年は？’, opts:[‘1988年’,‘1982年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘westminster’, name:‘ウェストミンスター宮殿、ウェストミンスター大寺院及び聖マーガレット教会’, region:‘world’, type:‘cultural’,
+hint:‘イギリス議会とビッグ・ベンがあるロンドンの世界遺産。’,
+questions:{
+beginner:  { q:‘ビッグ・ベンとイギリス議会があるロンドンの世界遺産は？’, opts:[‘ウェストミンスター宮殿、ウェストミンスター大寺院及び聖マーガレット教会’,‘バース市街’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘エジンバラの旧市街と新市街’], ans:0 },
+intermediate:{ q:‘ウェストミンスター大寺院の主な役割は？’, opts:[‘イギリス国王の戴冠式と王族の葬儀’,‘国会議事堂’,‘王室の住居’,‘外交の場’], ans:0 },
+advanced:  { q:‘ウェストミンスター宮殿が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘tower_london’, name:‘ロンドン塔’, region:‘world’, type:‘cultural’,
+hint:‘王室の宝石庫・監獄・処刑場として使われた歴史を持つロンドンの世界遺産。’,
+questions:{
+beginner:  { q:‘王室の宝石庫や監獄として使われたロンドンの世界遺産は？’, opts:[‘ロンドン塔’,‘ウェストミンスター宮殿、ウェストミンスター大寺院及び聖マーガレット教会’,‘バース市街’,‘エジンバラの旧市街と新市街’], ans:0 },
+intermediate:{ q:‘ロンドン塔を建設したのは誰か？’, opts:[‘ウィリアム1世（征服王）’,‘ヘンリー8世’,‘エリザベス1世’,‘チャールズ2世’], ans:0 },
+advanced:  { q:‘ロンドン塔が世界遺産に登録された年は？’, opts:[‘1988年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘maritime_greenwich’, name:‘グリニッジの海事遺産’, region:‘world’, type:‘cultural’,
+hint:‘本初子午線（経度0度）が通るグリニッジ天文台があるロンドン郊外の世界遺産。’,
+questions:{
+beginner:  { q:‘本初子午線（経度0度）が通るグリニッジ天文台があるロンドンの世界遺産は？’, opts:[‘グリニッジの海事遺産’,‘ロンドン塔’,‘ウェストミンスター宮殿、ウェストミンスター大寺院及び聖マーガレット教会’,‘バース市街’], ans:0 },
+intermediate:{ q:‘グリニッジ天文台が本初子午線の基準になった理由は？’, opts:[‘19世紀末の国際会議で決定されたため’,‘最初に経度を測定したため’,‘イギリスが最強の海軍国だったため’,‘地理的に計算しやすい場所だったため’], ans:0 },
+advanced:  { q:‘グリニッジの海事遺産が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘kew_gardens’, name:‘キュー王立植物園’, region:‘world’, type:‘cultural’,
+hint:‘世界最大の植物コレクションを誇る、ロンドン郊外の植物園の世界遺産。’,
+questions:{
+beginner:  { q:‘世界最大の植物コレクションがあるロンドン郊外の植物園の世界遺産は？’, opts:[‘キュー王立植物園’,‘グリニッジの海事遺産’,‘ロンドン塔’,‘バース市街’], ans:0 },
+intermediate:{ q:‘キュー王立植物園の主な役割は？’, opts:[‘植物の保全・研究・教育’,‘観光のみ’,‘薬草の栽培’,‘農業技術の開発’], ans:0 },
+advanced:  { q:‘キュー王立植物園が世界遺産に登録された年は？’, opts:[‘2003年’,‘1997年’,‘2009年’,‘1987年’], ans:0 },
+}},
+{ id:‘pontcysyllte’, name:‘ポントカサステ水路橋と運河’, region:‘world’, type:‘cultural’,
+hint:‘19世紀初頭に建設された鋳鉄製の水路橋で有名なウェールズの世界遺産。’,
+questions:{
+beginner:  { q:‘19世紀初頭の鋳鉄製水路橋で有名なウェールズの世界遺産は？’, opts:[‘ポントカサステ水路橋と運河’,‘アイアンブリッジ渓谷’,‘バース市街’,‘エジンバラの旧市街と新市街’], ans:0 },
+intermediate:{ q:‘ポントカサステ水路橋の特徴は？’, opts:[‘鋳鉄製のトラフに水を流す構造の水路橋’,‘石造りアーチ橋’,‘木造の橋’,‘吊り橋構造’], ans:0 },
+advanced:  { q:‘ポントカサステ水路橋が世界遺産に登録された年は？’, opts:[‘2009年’,‘2003年’,‘2015年’,‘1997年’], ans:0 },
+}},
+{ id:‘blenheim’, name:‘ブレナム宮殿’, region:‘world’, type:‘cultural’,
+hint:‘チャーチル首相の生家でもある、イングランド最大の宮殿のイギリスの世界遺産。’,
+questions:{
+beginner:  { q:‘チャーチル首相の生家でもあるイングランド最大の宮殿の世界遺産は？’, opts:[‘ブレナム宮殿’,‘バッキンガム宮殿’,‘ウィンザー城’,‘ハンプトン・コート宮殿’], ans:0 },
+intermediate:{ q:‘ブレナム宮殿が建設された主な理由は？’, opts:[‘ブレナムの戦いでの勝利を記念するため’,‘国王の別荘として’,‘首相官邸として’,‘外国大使との交流のため’], ans:0 },
+advanced:  { q:‘ブレナム宮殿が世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘hadrians_wall’, name:‘ハドリアヌスの長城’, region:‘world’, type:‘cultural’,
+hint:‘ローマ帝国が現在のイングランドとスコットランドの境に築いた長城のイギリスの世界遺産。’,
+questions:{
+beginner:  { q:‘古代ローマがイングランドとスコットランドの境に築いた長城の世界遺産は？’, opts:[‘ハドリアヌスの長城’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘アイアンブリッジ渓谷’,‘バース市街’], ans:0 },
+intermediate:{ q:‘ハドリアヌスの長城が建設された主な目的は？’, opts:[‘北方の部族（ピクト族）の侵入を防ぐため’,‘国境線を示すため’,‘風よけのため’,‘軍事演習のため’], ans:0 },
+advanced:  { q:‘ハドリアヌスの長城の全長として最も近いものは？’, opts:[‘約117km’,‘約50km’,‘約200km’,‘約300km’], ans:0 },
+}},
+{ id:‘skellig_michael’, name:‘スケリッグ・マイケル’, region:‘world’, type:‘cultural’,
+hint:‘絶海の孤島に中世の修道院が残るアイルランドの世界遺産。映画「スター・ウォーズ」の撮影地。’,
+questions:{
+beginner:  { q:‘絶海の孤島に中世の修道院が残るアイルランドの世界遺産は？’, opts:[‘スケリッグ・マイケル’,‘ブルー・ナ・ボーニャのボイン渓谷の遺跡群’,‘コーク市の歴史地区’,‘ダブリン城’], ans:0 },
+intermediate:{ q:‘スケリッグ・マイケルの修道士たちが孤島を選んだ理由は？’, opts:[‘世俗から離れ瞑想・祈りに集中するため’,‘防衛のため’,‘漁業のため’,‘貿易のため’], ans:0 },
+advanced:  { q:‘スケリッグ・マイケルが世界遺産に登録された年は？’, opts:[‘1996年’,‘1991年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘newgrange’, name:‘ブルー・ナ・ボーニャのボイン渓谷の遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘ストーンヘンジより古い紀元前3200年頃に建設された通路墳墓群があるアイルランドの世界遺産。’,
+questions:{
+beginner:  { q:‘ストーンヘンジより古い通路墳墓群があるアイルランドの世界遺産は？’, opts:[‘ブルー・ナ・ボーニャのボイン渓谷の遺跡群’,‘スケリッグ・マイケル’,‘ダブリン城’,‘コーク市の歴史地区’], ans:0 },
+intermediate:{ q:‘ニューグレンジの墳墓の特徴は？’, opts:[‘冬至の朝日が通路を照らす構造’,‘夏至の日没時に光が入る構造’,‘春分と秋分に光が入る構造’,‘満月の夜に光が入る構造’], ans:0 },
+advanced:  { q:‘ブルー・ナ・ボーニャが世界遺産に登録された年は？’, opts:[‘1993年’,‘1987年’,‘1999年’,‘2000年’], ans:0 },
+}},
+{ id:‘jurassic_coast’, name:‘ドーセットおよび東デヴォンの海岸’, region:‘world’, type:‘natural’,
+hint:‘恐竜時代から現代まで2億5000万年分の地質が露出するイギリスの世界遺産。’,
+questions:{
+beginner:  { q:‘2億5000万年分の地質が海岸に露出するイギリスの世界遺産は？’, opts:[‘ドーセットおよび東デヴォンの海岸’,‘スケリッグ・マイケル’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’,‘ハドリアヌスの長城’], ans:0 },
+intermediate:{ q:‘この海岸が「ジュラシック・コースト」と呼ばれる理由は？’, opts:[‘ジュラ紀の地層と化石が多く見られるため’,‘恐竜の足跡が残るため’,‘映画のロケ地のため’,‘ジュラ山脈に似た地形のため’], ans:0 },
+advanced:  { q:‘ドーセットおよび東デヴォンの海岸が世界遺産に登録された年は？’, opts:[‘2001年’,‘1995年’,‘2007年’,‘1987年’], ans:0 },
+}},,
+
+{ id:‘aachen’, name:‘アーヘン大聖堂’, region:‘world’, type:‘cultural’,
+hint:‘カール大帝が建設したドイツ最古の世界遺産で、ロマネスク建築の傑作。’,
+questions:{
+beginner:  { q:‘カール大帝が建設したドイツ最古の世界遺産の大聖堂は？’, opts:[‘アーヘン大聖堂’,‘ケルン大聖堂’,‘ハンブルク倉庫街’,‘ヴィースの巡礼教会’], ans:0 },
+intermediate:{ q:‘アーヘン大聖堂が建設されたのはいつ頃？’, opts:[‘8世紀末’,‘11世紀’,‘13世紀’,‘6世紀’], ans:0 },
+advanced:  { q:‘アーヘン大聖堂が世界遺産に登録された年は？’, opts:[‘1978年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘cologne’, name:‘ケルン大聖堂’, region:‘world’, type:‘cultural’,
+hint:‘建設に600年以上かかったゴシック建築の傑作、ドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘建設に600年以上かかったゴシック建築の大聖堂があるドイツの世界遺産は？’, opts:[‘ケルン大聖堂’,‘アーヘン大聖堂’,‘ヴィースの巡礼教会’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘ケルン大聖堂の建設が始まったのはいつ？’, opts:[‘1248年’,‘1050年’,‘1400年’,‘1600年’], ans:0 },
+advanced:  { q:‘ケルン大聖堂が一時危機遺産リストに載った理由は？’, opts:[‘周辺の高層ビル建設による景観破壊’,‘大気汚染による石材劣化’,‘洪水被害’,‘管理不足’], ans:0 },
+}},
+{ id:‘neuschwanstein’, name:‘バイエルン州のヴィース巡礼教会’, region:‘world’, type:‘cultural’,
+hint:‘牧草地に建つ白亜のロココ建築の傑作、ドイツ・バイエルン州の世界遺産。’,
+questions:{
+beginner:  { q:‘牧草地に建つロココ建築の白い巡礼教会があるドイツの世界遺産は？’, opts:[‘バイエルン州のヴィース巡礼教会’,‘ケルン大聖堂’,‘アーヘン大聖堂’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘ヴィース巡礼教会が建てられた理由は？’, opts:[‘鞭打たれるキリスト像から涙が流れたとされる奇跡のため’,‘王の命令による’,‘貴族の寄付による’,‘修道院の拡張のため’], ans:0 },
+advanced:  { q:‘ヴィース巡礼教会が世界遺産に登録された年は？’, opts:[‘1983年’,‘1993年’,‘1990年’,‘2000年’], ans:0 },
+}},
+{ id:‘bamberg’, name:‘バンベルク市街’, region:‘world’, type:‘cultural’,
+hint:‘中世の街並みがほぼ完全な形で残るドイツ・バイエルン州の世界遺産。’,
+questions:{
+beginner:  { q:‘中世の街並みが完全に残るドイツ・バイエルン州の世界遺産は？’, opts:[‘バンベルク市街’,‘ケルン大聖堂’,‘アーヘン大聖堂’,‘バイエルン州のヴィース巡礼教会’], ans:0 },
+intermediate:{ q:‘バンベルクが「フランケンのローマ」と呼ばれる理由は？’, opts:[‘7つの丘の上に発展した街だから’,‘ローマ帝国の遺跡が多いから’,‘イタリア建築が多いから’,‘ローマ教皇と縁が深いから’], ans:0 },
+advanced:  { q:‘バンベルク市街が世界遺産に登録された年は？’, opts:[‘1993年’,‘1987年’,‘1999年’,‘2000年’], ans:0 },
+}},
+{ id:‘speyer’, name:‘トリーア市内のローマ遺跡群、聖ペテロ大聖堂及び聖母教会’, region:‘world’, type:‘cultural’,
+hint:‘古代ローマの都市遺跡が多数残るドイツ最古の都市トリーアの世界遺産。’,
+questions:{
+beginner:  { q:‘古代ローマの遺跡が多数残るドイツ最古の都市の世界遺産は？’, opts:[‘トリーア市内のローマ遺跡群、聖ペテロ大聖堂及び聖母教会’,‘ケルン大聖堂’,‘アーヘン大聖堂’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘トリーアに残るローマ遺跡の中で最も有名な黒い城門は？’, opts:[‘ポルタ・ニグラ’,‘コンスタンティン・バジリカ’,‘カイザーテルメン’,‘ロイマ劇場’], ans:0 },
+advanced:  { q:‘この遺産が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘wartburg’, name:‘ヴァルトブルク城’, region:‘world’, type:‘cultural’,
+hint:‘マルティン・ルターが聖書をドイツ語に翻訳したドイツ・テューリンゲン州の城の世界遺産。’,
+questions:{
+beginner:  { q:‘マルティン・ルターが聖書をドイツ語に翻訳した城のドイツの世界遺産は？’, opts:[‘ヴァルトブルク城’,‘バンベルク市街’,‘ケルン大聖堂’,‘バイエルン州のヴィース巡礼教会’], ans:0 },
+intermediate:{ q:‘ルターが聖書をドイツ語に翻訳した意義は？’, opts:[‘ドイツ語の統一と宗教改革の普及に貢献したため’,‘初めて聖書が翻訳されたため’,‘最も正確な翻訳とされるため’,‘王の命令による翻訳だったため’], ans:0 },
+advanced:  { q:‘ヴァルトブルク城が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘2005年’,‘1987年’], ans:0 },
+}},
+{ id:‘dessau’, name:‘デッサウ・ヴェルリッツの庭園王国’, region:‘world’, type:‘cultural’,
+hint:‘18世紀英国式庭園の影響を受けたドイツ・アンハルト地方の世界遺産。’,
+questions:{
+beginner:  { q:‘18世紀英国式庭園の影響を受けたドイツ・アンハルト地方の庭園の世界遺産は？’, opts:[‘デッサウ・ヴェルリッツの庭園王国’,‘バンベルク市街’,‘ヴァルトブルク城’,‘バイエルン州のヴィース巡礼教会’], ans:0 },
+intermediate:{ q:‘デッサウ・ヴェルリッツの庭園が英国式を採用した目的は？’, opts:[‘啓蒙主義の理念を表現するため’,‘純粋な観賞用のため’,‘農業利用のため’,‘王の娯楽のため’], ans:0 },
+advanced:  { q:‘デッサウ・ヴェルリッツが世界遺産に登録された年は？’, opts:[‘2000年’,‘1993年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘regensburg’, name:‘レーゲンスブルク旧市街とシュタットアムホーフ’, region:‘world’, type:‘cultural’,
+hint:‘中世の石橋と豪商の塔楼が残るドイツ・バイエルン州ドナウ川沿いの世界遺産。’,
+questions:{
+beginner:  { q:‘ドナウ川沿いに中世の石橋と塔楼が残るドイツの世界遺産は？’, opts:[‘レーゲンスブルク旧市街とシュタットアムホーフ’,‘バンベルク市街’,‘ケルン大聖堂’,‘デッサウ・ヴェルリッツの庭園王国’], ans:0 },
+intermediate:{ q:‘レーゲンスブルクが中世に繁栄した理由は？’, opts:[‘ドナウ川の交易の要衝だったため’,‘銀山があったため’,‘神聖ローマ帝国の首都だったため’,‘大学都市だったため’], ans:0 },
+advanced:  { q:‘レーゲンスブルク旧市街が世界遺産に登録された年は？’, opts:[‘2006年’,‘2000年’,‘2010年’,‘1993年’], ans:0 },
+}},
+{ id:‘hamburg’, name:‘ハンブルクの倉庫街とチリハウスを含む商館街’, region:‘world’, type:‘cultural’,
+hint:‘赤レンガの巨大な倉庫群と表現主義建築のチリハウスがあるドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘赤レンガの巨大な倉庫群チリハウスがあるドイツの世界遺産は？’, opts:[‘ハンブルクの倉庫街とチリハウスを含む商館街’,‘ケルン大聖堂’,‘バンベルク市街’,‘レーゲンスブルク旧市街とシュタットアムホーフ’], ans:0 },
+intermediate:{ q:‘ハンブルクの倉庫街（シュパイヒャーシュタット）が建設された時代は？’, opts:[‘19世紀末’,‘17世紀’,‘15世紀’,‘20世紀初頭’], ans:0 },
+advanced:  { q:‘ハンブルクの倉庫街が世界遺産に登録された年は？’, opts:[‘2015年’,‘2007年’,‘2010年’,‘2019年’], ans:0 },
+}},
+{ id:‘lübeck’, name:‘ハンザ同盟都市リューベック’, region:‘world’, type:‘cultural’,
+hint:‘ハンザ同盟の盟主として栄えた「北の女王」ドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘ハンザ同盟の盟主「北の女王」として栄えたドイツの世界遺産は？’, opts:[‘ハンザ同盟都市リューベック’,‘ハンブルクの倉庫街とチリハウスを含む商館街’,‘バンベルク市街’,‘ケルン大聖堂’], ans:0 },
+intermediate:{ q:‘リューベックの有名なホルステン門の用途は？’, opts:[‘城門（旧市街の西の入口）’,‘教会の鐘楼’,‘市庁舎の正門’,‘要塞の主塔’], ans:0 },
+advanced:  { q:‘ハンザ同盟都市リューベックが世界遺産に登録された年は？’, opts:[‘1987年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘potsdam’, name:‘ポツダムとベルリンの宮殿群と公園群’, region:‘world’, type:‘cultural’,
+hint:‘フリードリッヒ大王のサンスーシ宮殿などが広がるドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘フリードリッヒ大王のサンスーシ宮殿があるドイツの世界遺産は？’, opts:[‘ポツダムとベルリンの宮殿群と公園群’,‘ヴェルサイユの宮殿と庭園’,‘シェーンブルン宮殿’,‘ウィーン歴史地区’], ans:0 },
+intermediate:{ q:’「サンスーシ」というフランス語の意味は？’, opts:[‘憂いなし（無憂宮）’,‘黄金の宮殿’,‘王の庭’,‘夏の離宮’], ans:0 },
+advanced:  { q:‘ポツダムとベルリンの宮殿群と公園群が世界遺産に登録された年は？’, opts:[‘1990年’,‘1987年’,‘1993年’,‘2000年’], ans:0 },
+}},
+{ id:‘stralsund’, name:‘シュトラールズントとヴィスマールの歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘バルト海沿岸のハンザ同盟都市の中世建築が残るドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘バルト海沿岸のハンザ同盟都市の中世建築が残るドイツの世界遺産は？’, opts:[‘シュトラールズントとヴィスマールの歴史地区’,‘ハンザ同盟都市リューベック’,‘ハンブルクの倉庫街とチリハウスを含む商館街’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘北ドイツのハンザ同盟都市に特徴的な建築様式は？’, opts:[‘レンガゴシック様式’,‘ロマネスク様式’,‘バロック様式’,‘ロココ様式’], ans:0 },
+advanced:  { q:‘シュトラールズントとヴィスマールが世界遺産に登録された年は？’, opts:[‘2002年’,‘1997年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘wittenberg’, name:‘ルターゆかりの地（アイスレーベンとヴィッテンベルク）’, region:‘world’, type:‘cultural’,
+hint:‘宗教改革を始めたマルティン・ルターの生誕地と活動地、ドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘宗教改革を始めたマルティン・ルターの生誕地と活動地のドイツの世界遺産は？’, opts:[‘ルターゆかりの地（アイスレーベンとヴィッテンベルク）’,‘ヴァルトブルク城’,‘バンベルク市街’,‘ケルン大聖堂’], ans:0 },
+intermediate:{ q:‘ルターが95ヶ条の論題を貼り出したとされる教会は？’, opts:[‘ヴィッテンベルク城内教会’,‘アイスレーベンの聖アンナ教会’,‘ヴァルトブルク城礼拝堂’,‘エアフルト大聖堂’], ans:0 },
+advanced:  { q:‘ルターゆかりの地が世界遺産に登録された年は？’, opts:[‘1996年’,‘1991年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘baudenkmaeler’, name:‘ブリュール（アウグストゥスブルク城と別荘ファルケンルスト）’, region:‘world’, type:‘cultural’,
+hint:‘18世紀バロック・ロココ様式の宮殿と庭園が残るドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘18世紀バロック・ロココ様式の宮殿があるドイツの世界遺産は？’, opts:[‘ブリュール（アウグストゥスブルク城と別荘ファルケンルスト）’,‘ケルン大聖堂’,‘ポツダムとベルリンの宮殿群と公園群’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘アウグストゥスブルク城を建設した人物は？’, opts:[‘ケルン大司教クレメンス・アウグスト’,‘フリードリッヒ大王’,‘カール大帝’,‘マリア・テレジア’], ans:0 },
+advanced:  { q:‘この遺産が世界遺産に登録された年は？’, opts:[‘1984年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘quedlinburg’, name:‘クヴェートリンブルクの参事会教会、城、旧市街’, region:‘world’, type:‘cultural’,
+hint:‘神聖ローマ帝国の最初の王朝ザクセン朝ゆかりの地、ドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘神聖ローマ帝国のザクセン朝ゆかりの修道院と旧市街があるドイツの世界遺産は？’, opts:[‘クヴェートリンブルクの参事会教会、城、旧市街’,‘バンベルク市街’,‘ケルン大聖堂’,‘ヴァルトブルク城’], ans:0 },
+intermediate:{ q:‘クヴェートリンブルクに葬られたドイツ王は？’, opts:[‘ハインリッヒ1世’,‘カール大帝’,‘オットー大帝’,‘フリードリッヒ2世’], ans:0 },
+advanced:  { q:‘クヴェートリンブルクが世界遺産に登録された年は？’, opts:[‘1994年’,‘1987年’,‘2000年’,‘1993年’], ans:0 },
+}},
+{ id:‘maulbronn’, name:‘マウルブロンの修道院群’, region:‘world’, type:‘cultural’,
+hint:‘アルプス以北で最もよく保存されたロマネスク・ゴシック様式の修道院のドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘アルプス以北で最もよく保存されたシトー会修道院があるドイツの世界遺産は？’, opts:[‘マウルブロンの修道院群’,‘ケルン大聖堂’,‘アーヘン大聖堂’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘シトー会とは何か？’, opts:[‘中世に設立された禁欲的な修道会’,‘イエズス会の別名’,‘フランシスコ会の流派’,‘ドミニコ会の分派’], ans:0 },
+advanced:  { q:‘マウルブロンの修道院群が世界遺産に登録された年は？’, opts:[‘1993年’,‘1987年’,‘1999年’,‘2000年’], ans:0 },
+}},
+{ id:‘zollverein’, name:‘エッセンのツォルフェライン炭鉱業遺産地域’, region:‘world’, type:‘cultural’,
+hint:’「世界で最も美しい炭鉱」と称されたドイツ・ルール地方の産業遺産の世界遺産。’,
+questions:{
+beginner:  { q:’「世界で最も美しい炭鉱」と称されたドイツ・ルール地方の世界遺産は？’, opts:[‘エッセンのツォルフェライン炭鉱業遺産地域’,‘ハンブルクの倉庫街とチリハウスを含む商館街’,‘アイアンブリッジ渓谷’,‘リヴァプール：海商都市’], ans:0 },
+intermediate:{ q:‘ツォルフェライン炭鉱業遺産地域の建物の特徴は？’, opts:[‘バウハウス様式のモダンな建築デザイン’,‘レンガゴシック様式’,‘バロック様式’,‘ロマネスク様式’], ans:0 },
+advanced:  { q:‘エッセンのツォルフェライン炭鉱業遺産地域が世界遺産に登録された年は？’, opts:[‘2001年’,‘1995年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘upper_middle_rhine’, name:‘ライン川上中流域’, region:‘world’, type:‘cultural’,
+hint:‘古城・ぶどう畑・絶壁が続くドイツのロマンティックなライン川の世界遺産。’,
+questions:{
+beginner:  { q:‘古城やぶどう畑が続くドイツのロマンティックなライン川の世界遺産は？’, opts:[‘ライン川上中流域’,‘ドナウ川沿いの景観’,‘エルベ川沿いの景観’,‘モーゼル川の景観’], ans:0 },
+intermediate:{ q:‘ライン川の有名な岩「ローレライ」の伝説とは？’, opts:[‘岩の上で歌う妖精が船乗りを魅了し難破させたという伝説’,‘龍が住む岩という伝説’,‘宝が眠るという伝説’,‘魔女が住むという伝説’], ans:0 },
+advanced:  { q:‘ライン川上中流域が世界遺産に登録された年は？’, opts:[‘2002年’,‘1997年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘messel_pit’, name:‘メッセル採掘場’, region:‘world’, type:‘natural’,
+hint:‘約4700万年前の始新世の化石が大量に発見されたドイツの世界遺産。’,
+questions:{
+beginner:  { q:‘約4700万年前の化石が大量に発見されたドイツの世界遺産は？’, opts:[‘メッセル採掘場’,‘エッセンのツォルフェライン炭鉱業遺産地域’,‘アイアンブリッジ渓谷’,‘ライン川上中流域’], ans:0 },
+intermediate:{ q:‘メッセル採掘場で発見された有名な霊長類の化石は？’, opts:[‘イーダ（ダルウィニウス・マシラエ）’,‘ルーシー’,‘アウストラロピテクス’,‘ホモ・エレクトス’], ans:0 },
+advanced:  { q:‘メッセル採掘場が世界遺産に登録された年は？’, opts:[‘1995年’,‘1993年’,‘1999年’,‘2001年’], ans:0 },
+}},
+{ id:‘monastic_island’, name:‘ライヒェナウ修道院島’, region:‘world’, type:‘cultural’,
+hint:‘中世の修道院建築が残るドイツ・ボーデン湖の島の世界遺産。’,
+questions:{
+beginner:  { q:‘ボーデン湖に浮かぶ中世の修道院が残るドイツの世界遺産は？’, opts:[‘ライヒェナウ修道院島’,‘マウルブロンの修道院群’,‘クヴェートリンブルクの参事会教会、城、旧市街’,‘バンベルク市街’], ans:0 },
+intermediate:{ q:‘ライヒェナウ修道院が最盛期を迎えたのはいつ頃？’, opts:[‘9〜11世紀’,‘6〜7世紀’,‘13〜14世紀’,‘16〜17世紀’], ans:0 },
+advanced:  { q:‘ライヒェナウ修道院島が世界遺産に登録された年は？’, opts:[‘2000年’,‘1993年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘schokland’, name:‘スホクランドとその周辺地域’, region:‘world’, type:‘cultural’,
+hint:‘かつて海だった干拓地に残る島の遺跡、オランダの世界遺産。’,
+questions:{
+beginner:  { q:‘かつて海だった干拓地に残る島の遺跡があるオランダの世界遺産は？’, opts:[‘スホクランドとその周辺地域’,‘アムステルダムの17世紀の運河地区’,‘ヴィレムスタッド歴史地区’,‘ベームスター干拓地’], ans:0 },
+intermediate:{ q:‘スホクランドが世界遺産に選ばれた理由は？’, opts:[‘海と闘い陸地を造り続けた人類の歴史を象徴するため’,‘最古の漁村のため’,‘運河技術の発祥地のため’,‘風車の発祥地のため’], ans:0 },
+advanced:  { q:‘スホクランドとその周辺地域が世界遺産に登録された年は？’, opts:[‘1995年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘amsterdam’, name:‘アムステルダムの17世紀の運河地区’, region:‘world’, type:‘cultural’,
+hint:‘17世紀オランダ黄金時代に造られた同心円状の運河網が残るオランダの世界遺産。’,
+questions:{
+beginner:  { q:‘17世紀に造られた同心円状の運河網が残るオランダの世界遺産は？’, opts:[‘アムステルダムの17世紀の運河地区’,‘スホクランドとその周辺地域’,‘ベームスター干拓地’,‘ヴィレムスタッド歴史地区’], ans:0 },
+intermediate:{ q:‘アムステルダムが17世紀に世界経済の中心となった理由は？’, opts:[‘東インド会社を設立し海上貿易を支配したため’,‘農業生産が豊富だったため’,‘金や銀が採掘されたため’,‘軍事的に最強だったため’], ans:0 },
+advanced:  { q:‘アムステルダムの17世紀の運河地区が世界遺産に登録された年は？’, opts:[‘2010年’,‘2003年’,‘2015年’,‘1997年’], ans:0 },
+}},
+{ id:‘kinderdijk’, name:‘キンデルダイクとエルスハウトの風車’, region:‘world’, type:‘cultural’,
+hint:‘19基の風車が並ぶオランダの干拓技術を象徴する世界遺産。’,
+questions:{
+beginner:  { q:‘19基の風車が並ぶオランダの干拓技術の世界遺産は？’, opts:[‘キンデルダイクとエルスハウトの風車’,‘アムステルダムの17世紀の運河地区’,‘スホクランドとその周辺地域’,‘ベームスター干拓地’], ans:0 },
+intermediate:{ q:‘オランダの風車の主な役割は？’, opts:[‘余分な水を排水する揚水ポンプ’,‘穀物を挽く’,‘木材を切る’,‘布を織る’], ans:0 },
+advanced:  { q:‘キンデルダイクとエルスハウトの風車が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘ir_waterline’, name:‘アムステルダムの防衛線’, region:‘world’, type:‘cultural’,
+hint:‘水を利用した独特の防衛システムがあるオランダの世界遺産。’,
+questions:{
+beginner:  { q:‘水を利用した独特の防衛ラインがあるオランダの世界遺産は？’, opts:[‘アムステルダムの防衛線’,‘キンデルダイクとエルスハウトの風車’,‘アムステルダムの17世紀の運河地区’,‘スホクランドとその周辺地域’], ans:0 },
+intermediate:{ q:‘オランダの水による防衛の仕組みは？’, opts:[‘敵の進軍を阻むために広大な農地を水没させる’,‘深い堀で城を囲む’,‘海水を引き込んで敵を溺れさせる’,‘川の流れを変える’], ans:0 },
+advanced:  { q:‘アムステルダムの防衛線が世界遺産に登録された年は？’, opts:[‘1996年’,‘1993年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘bruges’, name:‘ブルージュ歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘中世ヨーロッパ最大の商業都市として栄えた「北のヴェネツィア」ベルギーの世界遺産。’,
+questions:{
+beginner:  { q:’「北のヴェネツィア」と呼ばれる運河の街ベルギーの世界遺産は？’, opts:[‘ブルージュ歴史地区’,‘グラン・プラス’,‘ヘントの鐘楼’,‘フランドル・ベギン会修道院群’], ans:0 },
+intermediate:{ q:‘ブルージュが中世に繁栄した理由は？’, opts:[‘北海貿易の中継地として毛織物取引が盛んだったため’,‘金鉱山があったため’,‘スペイン王室の首都だったため’,‘教皇庁の保護を受けたため’], ans:0 },
+advanced:  { q:‘ブルージュ歴史地区が世界遺産に登録された年は？’, opts:[‘2000年’,‘1993年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘grand_place’, name:‘ブリュッセルのグラン・プラス’, region:‘world’, type:‘cultural’,
+hint:’「世界で最も美しい広場」と称されるベルギーの世界遺産。’,
+questions:{
+beginner:  { q:’「世界で最も美しい広場」と称されるベルギーの世界遺産は？’, opts:[‘ブリュッセルのグラン・プラス’,‘ブルージュ歴史地区’,‘ヘントの鐘楼’,‘ヴィレムスタッド歴史地区’], ans:0 },
+intermediate:{ q:‘グラン・プラスを「世界で最も美しい広場」と称した文豪は？’, opts:[‘ヴィクトル・ユゴー’,‘ゲーテ’,‘ルソー’,‘ヴォルテール’], ans:0 },
+advanced:  { q:‘ブリュッセルのグラン・プラスが世界遺産に登録された年は？’, opts:[‘1998年’,‘1993年’,‘2004年’,‘1987年’], ans:0 },
+}},
+{ id:‘beguinages’, name:‘フランドルのベギン会修道院群’, region:‘world’, type:‘cultural’,
+hint:‘中世に活躍した女性信仰共同体ベギン会の修道院群のベルギーの世界遺産。’,
+questions:{
+beginner:  { q:‘中世の女性信仰共同体の修道院群があるベルギーの世界遺産は？’, opts:[‘フランドルのベギン会修道院群’,‘ブリュッセルのグラン・プラス’,‘ブルージュ歴史地区’,‘ヘントの鐘楼’], ans:0 },
+intermediate:{ q:‘ベギン会の特徴は？’, opts:[‘修道誓願を立てず世俗で生活しながら信仰を実践した女性の共同体’,‘厳格な戒律を持つ女性修道会’,‘男女共同の修道会’,‘托鉢修道会の女性部門’], ans:0 },
+advanced:  { q:‘フランドルのベギン会修道院群が世界遺産に登録された年は？’, opts:[‘1998年’,‘1993年’,‘2004年’,‘1987年’], ans:0 },
+}},
+{ id:‘waterloo’, name:‘ワロン地方の主要な採掘場’, region:‘world’, type:‘cultural’,
+hint:‘先史時代から採掘が行われてきたベルギー・ワロン地方の世界遺産。’,
+questions:{
+beginner:  { q:‘先史時代から採掘が続くベルギー・ワロン地方の世界遺産は？’, opts:[‘ワロン地方の主要な採掘場’,‘フランドルのベギン会修道院群’,‘ブルージュ歴史地区’,‘ブリュッセルのグラン・プラス’], ans:0 },
+intermediate:{ q:‘ワロン地方の採掘場で主に採掘されていたものは？’, opts:[‘フリント（火打石）’,‘石炭’,‘岩塩’,‘銅’], ans:0 },
+advanced:  { q:‘ワロン地方の主要な採掘場が世界遺産に登録された年は？’, opts:[‘2000年’,‘1993年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘luxembourg’, name:‘ルクセンブルク市：旧市街と要塞群’, region:‘world’, type:‘cultural’,
+hint:‘ヨーロッパで最も難攻不落とされた要塞都市、ルクセンブルクの世界遺産。’,
+questions:{
+beginner:  { q:’「ヨーロッパで最も難攻不落の要塞都市」と呼ばれたルクセンブルクの世界遺産は？’, opts:[‘ルクセンブルク市：旧市街と要塞群’,‘ブルージュ歴史地区’,‘アムステルダムの17世紀の運河地区’,‘プラハ歴史地区’], ans:0 },
+intermediate:{ q:‘ルクセンブルク要塞が「北のジブラルタル」と称された理由は？’, opts:[‘難攻不落の岩山の上に建つ要塞のため’,‘海峡を見下ろす位置にあるため’,‘地中海に面した要塞のため’,‘イギリスが統治していたため’], ans:0 },
+advanced:  { q:‘ルクセンブルク市の旧市街と要塞群が世界遺産に登録された年は？’, opts:[‘1994年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘salzburg’, name:‘ザルツブルク市街の歴史地区’, region:‘world’, type:‘cultural’,
+hint:‘モーツァルトの生誕地として有名な「音楽の都」オーストリアの世界遺産。’,
+questions:{
+beginner:  { q:‘モーツァルトの生誕地として有名なオーストリアの世界遺産は？’, opts:[‘ザルツブルク市街の歴史地区’,‘ウィーン歴史地区’,‘グラーツ歴史地区とエッゲンベルク城’,‘ハルシュタットとダッハシュタイン’], ans:0 },
+intermediate:{ q:‘ザルツブルクの名前の由来は？’, opts:[‘岩塩の取引で栄えた「塩の城」’,‘川の「塩」のような白い水流’,‘白い岩山が塩に似ているため’,‘大司教が塩の専売権を持ったため’], ans:0 },
+advanced:  { q:‘ザルツブルク市街の歴史地区が世界遺産に登録された年は？’, opts:[‘1996年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘hallstatt’, name:‘ハルシュタットとダッハシュタイン・ザルツカンマーグート文化的景観’, region:‘world’, type:‘cultural’,
+hint:‘湖畔の絶景と世界最古の塩坑で有名なオーストリアの世界遺産。’,
+questions:{
+beginner:  { q:‘湖畔の絶景と世界最古の塩坑で有名なオーストリアの世界遺産は？’, opts:[‘ハルシュタットとダッハシュタイン・ザルツカンマーグート文化的景観’,‘ザルツブルク市街の歴史地区’,‘ウィーン歴史地区’,‘グラーツ歴史地区とエッゲンベルク城’], ans:0 },
+intermediate:{ q:‘ハルシュタット文化とは何か？’, opts:[‘鉄器時代初期のヨーロッパの文化（紀元前800〜450年頃）’,‘銅器時代の文化’,‘先史時代の洞窟文化’,‘中世の農耕文化’], ans:0 },
+advanced:  { q:‘この遺産が世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘semmering’, name:‘ゼメリング鉄道’, region:‘world’, type:‘cultural’,
+hint:‘アルプスを越えた世界初の山岳鉄道のオーストリアの世界遺産。’,
+questions:{
+beginner:  { q:‘世界初の山岳鉄道として有名なオーストリアの世界遺産は？’, opts:[‘ゼメリング鉄道’,‘ザルツブルク市街の歴史地区’,‘ウィーン歴史地区’,‘ハルシュタットとダッハシュタイン・ザルツカンマーグート文化的景観’], ans:0 },
+intermediate:{ q:‘ゼメリング鉄道が開通したのはいつ？’, opts:[‘1854年’,‘1900年’,‘1830年’,‘1880年’], ans:0 },
+advanced:  { q:‘ゼメリング鉄道が世界遺産に登録された年は？’, opts:[‘1998年’,‘1993年’,‘2004年’,‘1987年’], ans:0 },
+}},,
+
+{ id:‘swiss_alps’, name:‘スイスアルプス ユングフラウ-アレッチュ-ビッチュホルン’, region:‘world’, type:‘natural’,
+hint:‘ユングフラウ・アイガー・メンヒを含むヨーロッパ最大の氷河地帯のスイスの世界遺産。’,
+questions:{
+beginner:  { q:‘ユングフラウやアイガーを含むスイスの世界遺産は？’, opts:[‘スイスアルプス ユングフラウ-アレッチュ-ビッチュホルン’,‘モンブラン山域’,‘ドロミーティ’,‘コーカサス西部’], ans:0 },
+intermediate:{ q:‘世界遺産検定2級頻出：アレッチュ氷河の長さは？’, opts:[‘約23km（欧州最長）’,‘約10km’,‘約50km’,‘約5km’], ans:0 },
+advanced:  { q:‘ユングフラウヨッホの標高として最も近いものは？’, opts:[‘3454m’,‘4000m’,‘2800m’,‘3000m’], ans:0 },
+}},
+{ id:‘jungfrau_railway’, name:‘レーティッシュ鉄道アルブラ線・ベルニナ線と周辺の景観’, region:‘world’, type:‘cultural’,
+hint:‘アルプスを縦横に走る世界遺産の鉄道路線、スイスの世界遺産。’,
+questions:{
+beginner:  { q:‘アルプスを走る世界遺産の登山鉄道路線があるスイスの世界遺産は？’, opts:[‘レーティッシュ鉄道アルブラ線・ベルニナ線と周辺の景観’,‘ゼメリング鉄道’,‘ダージリン・ヒマラヤ鉄道’,‘ニルギリ山岳鉄道’], ans:0 },
+intermediate:{ q:‘ベルニナ線は何カ国をまたぐ路線か？’, opts:[‘2カ国（スイスとイタリア）’,‘1カ国’,‘3カ国’,‘4カ国’], ans:0 },
+advanced:  { q:‘この鉄道が世界遺産に登録された年は？’, opts:[‘2008年’,‘2001年’,‘2013年’,‘1997年’], ans:0 },
+}},
+{ id:‘three_castles’, name:‘ベルリニゾーナの3城塞、防壁、城壁群’, region:‘world’, type:‘cultural’,
+hint:‘スイスとイタリアをつなぐ峠の道を守った3つの城塞があるスイスの世界遺産。’,
+questions:{
+beginner:  { q:‘スイスとイタリアをつなぐ峠を守る3つの城塞があるスイスの世界遺産は？’, opts:[‘ベルリニゾーナの3城塞、防壁、城壁群’,‘ハドリアヌスの長城’,‘ヴァルトブルク城’,‘レーティッシュ鉄道アルブラ線・ベルニナ線と周辺の景観’], ans:0 },
+intermediate:{ q:‘ベルリニゾーナの城塞が守った主な峠は？’, opts:[‘サン・ゴッタルト峠’,‘マッタ峠’,‘ブレンナー峠’,‘シンプロン峠’], ans:0 },
+advanced:  { q:‘この遺産が世界遺産に登録された年は？’, opts:[‘2000年’,‘1993年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘monte_san_giorgio’, name:‘モンテ・サン・ジョルジョ’, region:‘world’, type:‘natural’,
+hint:‘2億4000万年前の三畳紀の海洋生物化石が大量に発見されたスイスとイタリアの世界遺産。’,
+questions:{
+beginner:  { q:‘三畳紀の海洋生物化石の宝庫として知られるスイスとイタリアの世界遺産は？’, opts:[‘モンテ・サン・ジョルジョ’,‘メッセル採掘場’,‘ドーセットおよび東デヴォンの海岸’,‘澄江の化石産地’], ans:0 },
+intermediate:{ q:‘モンテ・サン・ジョルジョが三畳紀の化石保存に優れている理由は？’, opts:[‘当時の無酸素状態の海底が化石を完璧に保存したため’,‘火山灰に埋もれたため’,‘氷河に閉じ込められたため’,‘砂漠で乾燥保存されたため’], ans:0 },
+advanced:  { q:‘モンテ・サン・ジョルジョが世界遺産に登録された年は？’, opts:[‘2003年’,‘1997年’,‘2009年’,‘1993年’], ans:0 },
+}},
+{ id:‘swiss_tectonic_arena’, name:‘スイス・テクトニック・アリーナ・サルドナ’, region:‘world’, type:‘natural’,
+hint:‘地殻変動の痕跡が明瞭に残るスイスの山岳地帯の世界遺産。’,
+questions:{
+beginner:  { q:‘地殻変動の痕跡が明確に残るスイスの山岳地帯の世界遺産は？’, opts:[‘スイス・テクトニック・アリーナ・サルドナ’,‘スイスアルプス ユングフラウ-アレッチュ-ビッチュホルン’,‘ドロミーティ’,‘コーカサス西部’], ans:0 },
+intermediate:{ q:‘サルドナで見られる「ローヘン逆断層」は何の証拠か？’, opts:[‘古い岩層が新しい岩層の上に乗り上げた地殻変動の証拠’,‘火山活動の証拠’,‘氷河侵食の証拠’,‘海洋プレートの沈み込みの証拠’], ans:0 },
+advanced:  { q:‘スイス・テクトニック・アリーナ・サルドナが世界遺産に登録された年は？’, opts:[‘2008年’,‘2001年’,‘2013年’,‘1997年’], ans:0 },
+}},
+{ id:‘la_chaux’, name:‘ラ・ショー＝ド＝フォンとル・ロクル、時計製造の都市計画’, region:‘world’, type:‘cultural’,
+hint:‘スイスの時計産業の中心地として計画的に整備された2都市の世界遺産。’,
+questions:{
+beginner:  { q:‘スイスの時計産業の中心として発展した2都市の世界遺産は？’, opts:[‘ラ・ショー＝ド＝フォンとル・ロクル、時計製造の都市計画’,‘ベルリニゾーナの3城塞、防壁、城壁群’,‘ザルツブルク市街の歴史地区’,‘ブルージュ歴史地区’], ans:0 },
+intermediate:{ q:‘この2都市が時計産業で発展した主な理由は？’, opts:[‘農業に向かない地形のため、冬に室内でできる時計製造が発達した’,‘王室の命令’,‘交通の要衝にあったため’,‘大学が設立されたため’], ans:0 },
+advanced:  { q:‘この遺産が世界遺産に登録された年は？’, opts:[‘2009年’,‘2003年’,‘2015年’,‘1997年’], ans:0 },
+}},
+{ id:‘ledoux’, name:‘サラン＝レ＝バンの大製塩所からアルケ＝スナンの王立製塩所’, region:‘world’, type:‘cultural’,
+hint:‘18世紀に建築家ルドゥーが設計した理想都市を体現した製塩所、フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘18世紀の建築家ルドゥーが設計した理想都市的製塩所があるフランスの世界遺産は？’, opts:[‘サラン＝レ＝バンの大製塩所からアルケ＝スナンの王立製塩所’,‘ヴェルサイユの宮殿と庭園’,‘モン・サン・ミシェルとその湾’,‘歴史城塞都市カルカッソンヌ’], ans:0 },
+intermediate:{ q:‘ルドゥーが理想とした都市の形は？’, opts:[‘半円形の都市計画’,‘正方形の都市計画’,‘円形の都市計画’,‘星形の都市計画’], ans:0 },
+advanced:  { q:‘この製塩所が世界遺産に登録された年は？’, opts:[‘1982年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘strasbourg’, name:‘ストラスブールのグラン・ディル（大島）’, region:‘world’, type:‘cultural’,
+hint:‘フランスとドイツ文化が融合するアルザス地方の中心都市フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘フランスとドイツ文化が融合するアルザス地方の世界遺産は？’, opts:[‘ストラスブールのグラン・ディル（大島）’,‘歴史城塞都市カルカッソンヌ’,‘ヴェルサイユの宮殿と庭園’,‘モン・サン・ミシェルとその湾’], ans:0 },
+intermediate:{ q:‘ストラスブール大聖堂は何世紀まで世界最高の建物だったか？’, opts:[‘19世紀まで’,‘17世紀まで’,‘20世紀まで’,‘15世紀まで’], ans:0 },
+advanced:  { q:‘ストラスブールのグラン・ディルが世界遺産に登録された年は？’, opts:[‘1988年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘bourges’, name:‘ブールジュの大聖堂’, region:‘world’, type:‘cultural’,
+hint:‘フランス・ゴシック建築の傑作として名高いサン＝テティエンヌ大聖堂のフランスの世界遺産。’,
+questions:{
+beginner:  { q:‘フランス・ゴシック建築の傑作サン＝テティエンヌ大聖堂があるフランスの世界遺産は？’, opts:[‘ブールジュの大聖堂’,‘ストラスブールのグラン・ディル（大島）’,‘モン・サン・ミシェルとその湾’,‘歴史城塞都市カルカッソンヌ’], ans:0 },
+intermediate:{ q:‘ブールジュ大聖堂の特徴は？’, opts:[‘側廊が5つあり、中央身廊が非常に高い’,‘最大のステンドグラスがある’,‘最も古いゴシック大聖堂’,‘最も小さなゴシック大聖堂’], ans:0 },
+advanced:  { q:‘ブールジュの大聖堂が世界遺産に登録された年は？’, opts:[‘1992年’,‘1987年’,‘1996年’,‘2000年’], ans:0 },
+}},
+{ id:‘fontenay’, name:‘フォントネーのシトー会修道院’, region:‘world’, type:‘cultural’,
+hint:‘最もよく保存された中世のシトー会修道院のフランスの世界遺産。’,
+questions:{
+beginner:  { q:‘最もよく保存されたシトー会修道院があるフランスの世界遺産は？’, opts:[‘フォントネーのシトー会修道院’,‘マウルブロンの修道院群’,‘モン・サン・ミシェルとその湾’,‘ウルネスの木造教会’], ans:0 },
+intermediate:{ q:‘シトー会の修道院の特徴は？’, opts:[‘装飾を排した簡素な建築・自給自足の厳格な規律’,‘豪華な装飾’,‘都市の中心に建てられる’,‘女性のみの修道会’], ans:0 },
+advanced:  { q:‘フォントネーのシトー会修道院が世界遺産に登録された年は？’, opts:[‘1981年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘pont_du_gard’, name:‘ポン・デュ・ガール（ローマの水道橋）’, region:‘world’, type:‘cultural’,
+hint:‘約2000年前に建設されたローマ帝国の水道橋、フランス南部の世界遺産。’,
+questions:{
+beginner:  { q:‘約2000年前に建設されたローマ帝国の水道橋があるフランスの世界遺産は？’, opts:[‘ポン・デュ・ガール（ローマの水道橋）’,‘歴史城塞都市カルカッソンヌ’,‘ヴェルサイユの宮殿と庭園’,‘アルル、ローマとロマネスク様式の建造物群’], ans:0 },
+intermediate:{ q:‘ポン・デュ・ガールの高さとして最も近いものは？’, opts:[‘約49m’,‘約20m’,‘約80m’,‘約30m’], ans:0 },
+advanced:  { q:‘ポン・デュ・ガールが世界遺産に登録された年は？’, opts:[‘1985年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘arles’, name:‘アルル、ローマとロマネスク様式の建造物群’, region:‘world’, type:‘cultural’,
+hint:‘ゴッホが多くの作品を描いたローマ遺跡が残るフランス南部の世界遺産。’,
+questions:{
+beginner:  { q:‘ゴッホが多くの絵を描いたローマ遺跡が残るフランス南部の世界遺産は？’, opts:[‘アルル、ローマとロマネスク様式の建造物群’,‘ポン・デュ・ガール（ローマの水道橋）’,‘歴史城塞都市カルカッソンヌ’,‘ヴェルサイユの宮殿と庭園’], ans:0 },
+intermediate:{ q:‘アルルにある有名なローマの円形競技場の収容人数として最も近いものは？’, opts:[‘約2万人’,‘約5千人’,‘約5万人’,‘約1万人’], ans:0 },
+advanced:  { q:‘アルルが世界遺産に登録された年は？’, opts:[‘1981年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘avignon’, name:‘アヴィニョンの歴史地区：教皇宮殿、司教建造物群および「アヴィニョンの橋」’, region:‘world’, type:‘cultural’,
+hint:‘14世紀に教皇がローマからこの地に移ったフランスの世界遺産。’,
+questions:{
+beginner:  { q:‘14世紀に教皇庁が置かれたフランスの世界遺産は？’, opts:[‘アヴィニョンの歴史地区：教皇宮殿、司教建造物群および「アヴィニョンの橋」’,‘歴史城塞都市カルカッソンヌ’,‘ヴェルサイユの宮殿と庭園’,‘ストラスブールのグラン・ディル（大島）’], ans:0 },
+intermediate:{ q:‘14世紀に教皇がアヴィニョンに移った事件を何というか？’, opts:[‘アヴィニョン捕囚’,‘教皇の大分裂’,‘十字軍遠征’,‘宗教改革’], ans:0 },
+advanced:  { q:‘アヴィニョンが世界遺産に登録された年は？’, opts:[‘1995年’,‘1987年’,‘2000年’,‘1993年’], ans:0 },
+}},
+{ id:‘orange’, name:‘オランジュのローマ劇場と凱旋門’, region:‘world’, type:‘cultural’,
+hint:‘最もよく保存されたローマ時代の劇場がある、フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘最もよく保存されたローマ時代の劇場があるフランスの世界遺産は？’, opts:[‘オランジュのローマ劇場と凱旋門’,‘アルル、ローマとロマネスク様式の建造物群’,‘ポン・デュ・ガール（ローマの水道橋）’,‘アヴィニョンの歴史地区’], ans:0 },
+intermediate:{ q:‘オランジュのローマ劇場の収容人数として最も近いものは？’, opts:[‘約1万人’,‘約3千人’,‘約3万人’,‘約5千人’], ans:0 },
+advanced:  { q:‘オランジュが世界遺産に登録された年は？’, opts:[‘1981年’,‘1993年’,‘1987年’,‘2000年’], ans:0 },
+}},
+{ id:‘saint_emilion’, name:‘サン＝テミリオン地域’, region:‘world’, type:‘cultural’,
+hint:‘世界的に有名なワインの産地として最初に世界遺産に登録されたフランスの世界遺産。’,
+questions:{
+beginner:  { q:‘世界的に有名なワインの産地として登録されたフランスの世界遺産は？’, opts:[‘サン＝テミリオン地域’,‘シュリー＝シュル＝ロワールとシャローヌ間のロワール渓谷’,‘ヴェルサイユの宮殿と庭園’,‘ブールジュの大聖堂’], ans:0 },
+intermediate:{ q:‘サン・テミリオンで有名なワインの種類は？’, opts:[‘ボルドー赤ワイン（メルロー主体）’,‘ブルゴーニュ白ワイン’,‘シャンパーニュ’,‘アルザスのリースリング’], ans:0 },
+advanced:  { q:‘サン＝テミリオン地域が世界遺産に登録された年は？’, opts:[‘1999年’,‘1993年’,‘2005年’,‘1987年’], ans:0 },
+}},
+{ id:‘provins’, name:‘プロヴァン：中世の市場都市’, region:‘world’, type:‘cultural’,
+hint:‘中世ヨーロッパ最大の定期市が開かれた商業都市フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘中世ヨーロッパ最大の定期市が開かれた商業都市のフランスの世界遺産は？’, opts:[‘プロヴァン：中世の市場都市’,‘サン＝テミリオン地域’,‘歴史城塞都市カルカッソンヌ’,‘アヴィニョンの歴史地区’], ans:0 },
+intermediate:{ q:‘プロヴァンが中世に栄えた理由は？’, opts:[‘シャンパーニュの定期市の開催地として、ヨーロッパ各地の商人が集まったため’,‘金鉱山があったため’,‘教皇庁の保護を受けたため’,‘航海の要衝だったため’], ans:0 },
+advanced:  { q:‘プロヴァン：中世の市場都市が世界遺産に登録された年は？’, opts:[‘2001年’,‘1995年’,‘2007年’,‘1987年’], ans:0 },
+}},
+{ id:‘le_havre’, name:‘ル・アーヴルの町（オーギュスト・ペレが再建した都市）’, region:‘world’, type:‘cultural’,
+hint:‘第二次世界大戦後に建築家ペレが再建したモダニズム都市フランスの世界遺産。’,
+questions:{
+beginner:  { q:‘第二次世界大戦後に建築家ペレが再建した近代都市のフランスの世界遺産は？’, opts:[‘ル・アーヴルの町（オーギュスト・ペレが再建した都市）’,‘ブラジリアの都市’,‘ワルシャワ歴史地区’,‘プロヴァン：中世の市場都市’], ans:0 },
+intermediate:{ q:‘ル・アーヴル再建の特徴は？’, opts:[‘コンクリートとモジュール（標準化された単位）を使ったモダニズム建築’,‘戦前の様式に忠実な復元’,‘完全に新しいデザインの超高層ビル群’,‘木造建築による伝統的な復元’], ans:0 },
+advanced:  { q:‘ル・アーヴルが世界遺産に登録された年は？’, opts:[‘2005年’,‘1999年’,‘2010年’,‘1993年’], ans:0 },
+}},
+{ id:‘taputapuatea’, name:‘タプタプアテア’, region:‘world’, type:‘cultural’,
+hint:‘ポリネシア文化の発祥地とされるフランス領ポリネシアの世界遺産。’,
+questions:{
+beginner:  { q:‘ポリネシア文化の発祥地とされるフランス領ポリネシアの世界遺産は？’, opts:[‘タプタプアテア’,‘ラパ・ヌイ国立公園’,‘ハワイ火山国立公園’,‘トンガ王国の遺跡’], ans:0 },
+intermediate:{ q:‘タプタプアテアはどの島にあるか？’, opts:[‘ライアテア島’,‘タヒチ島’,‘ボラボラ島’,‘モーレア島’], ans:0 },
+advanced:  { q:‘タプタプアテアが世界遺産に登録された年は？’, opts:[‘2017年’,‘2012年’,‘2019年’,‘2015年’], ans:0 },
+}},
+{ id:‘ta_dragonera’, name:‘ピレネー山脈のモン・ペルデュ’, region:‘world’, type:‘natural’,
+hint:‘フランスとスペインにまたがるピレネー山脈の世界最大の峡谷の世界遺産。’,
+questions:{
+beginner:  { q:‘フランスとスペインにまたがるピレネー山脈の峡谷の世界遺産は？’, opts:[‘ピレネー山脈のモン・ペルデュ’,‘スイスアルプス ユングフラウ-アレッチュ-ビッチュホルン’,‘ドロミーティ’,‘コーカサス西部’], ans:0 },
+intermediate:{ q:‘モン・ペルデュ（モンt・ペルドゥー）は何語でどういう意味か？’, opts:[‘フランス語で「失われた山」’,‘スペイン語で「聖なる山」’,‘バスク語で「高い山」’,‘カタルーニャ語で「岩山」’], ans:0 },
+advanced:  { q:‘ピレネー山脈のモン・ペルデュが世界遺産に登録された年は？’, opts:[‘1997年’,‘1993年’,‘2003年’,‘1987年’], ans:0 },
+}},
+{ id:‘garajonay’, name:‘ガラホナイ国立公園’, region:‘world’, type:‘natural’,
+hint:‘霧の原生林が広がるスペイン領カナリア諸島・ゴメラ島の世界遺産。’,
+questions:{
+beginner:  { q:‘霧の原生林が広がるスペイン領カナリア諸島の世界遺産は？’, opts:[‘ガラホナイ国立公園’,‘テイデ国立公園’,‘ランサローテのビオスフィア保護区’,‘ドニャーナ国立公園’], ans:0 },
+intermediate:{ q:‘ガラホナイの霧の森（ラウリシルバ）が貴重な理由は？’, opts:[‘第三紀（約2300万〜260万年前）の亜熱帯植生が氷河期を生き残ったため’,‘世界最古の森だから’,‘絶滅危惧種の植物のみが自生するから’,‘人工的に造られた特殊な森のため’], ans:0 },
+advanced:  { q:‘ガラホナイ国立公園が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘teide’, name:‘テイデ国立公園’, region:‘world’, type:‘natural’,
+hint:‘スペイン最高峰のテイデ山（3718m）がそびえるカナリア諸島・テネリフェ島の世界遺産。’,
+questions:{
+beginner:  { q:‘スペイン最高峰テイデ山があるカナリア諸島の世界遺産は？’, opts:[‘テイデ国立公園’,‘ガラホナイ国立公園’,‘ドニャーナ国立公園’,‘ランサローテのビオスフィア保護区’], ans:0 },
+intermediate:{ q:‘テイデ山はどのような火山か？’, opts:[‘成層火山（活火山）’,‘楯状火山’,‘カルデラ火山’,‘単成火山群’], ans:0 },
+advanced:  { q:‘テイデ国立公園が世界遺産に登録された年は？’, opts:[‘2007年’,‘2001年’,‘2012年’,‘1997年’], ans:0 },
+}},
+{ id:‘donana’, name:‘ドニャーナ国立公園’, region:‘world’, type:‘natural’,
+hint:‘ヨーロッパ最大の湿地帯で渡り鳥の重要な中継地、スペインの世界遺産。’,
+questions:{
+beginner:  { q:‘ヨーロッパ最大の湿地帯で渡り鳥の中継地として有名なスペインの世界遺産は？’, opts:[‘ドニャーナ国立公園’,‘テイデ国立公園’,‘ガラホナイ国立公園’,‘マルベーリャ自然保護区’], ans:0 },
+intermediate:{ q:‘ドニャーナに生息する絶滅危惧種のヤマネコは？’, opts:[‘イベリアオオヤマネコ’,‘ヨーロッパヤマネコ’,‘カラカル’,‘サーバル’], ans:0 },
+advanced:  { q:‘ドニャーナ国立公園が世界遺産に登録された年は？’, opts:[‘1994年’,‘1987年’,‘2000年’,‘1993年’], ans:0 },
+}},
+{ id:‘altamira’, name:‘アルタミラ洞窟と北スペインの旧石器時代の岩絵’, region:‘world’, type:‘cultural’,
+hint:‘約1万4000年前の見事なバイソンの壁画で有名なスペインの世界遺産。’,
+questions:{
+beginner:  { q:‘約1万4000年前の見事なバイソンの壁画で有名なスペインの世界遺産は？’, opts:[‘アルタミラ洞窟と北スペインの旧石器時代の岩絵’,‘ヴェゼール渓谷の先史的景観と装飾洞窟群’,‘ギョベクリ・テペ’,‘ストーンヘンジ、エーヴベリーと関連する遺跡群’], ans:0 },
+intermediate:{ q:‘アルタミラの壁画が「旧石器時代システィナ礼拝堂」と呼ばれる理由は？’, opts:[‘天井に描かれた生き生きとした壁画の素晴らしさのため’,‘教会の壁画に似ているため’,‘宗教的意義があるため’,‘最古の壁画だから’], ans:0 },
+advanced:  { q:‘アルタミラが世界遺産に登録された年は？’, opts:[‘1985年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘burgos’, name:‘ブルゴスの大聖堂’, region:‘world’, type:‘cultural’,
+hint:‘スペインを代表するゴシック建築の傑作、カスティーリャの中心都市の世界遺産。’,
+questions:{
+beginner:  { q:‘スペインを代表するゴシック建築の大聖堂があるカスティーリャの世界遺産は？’, opts:[‘ブルゴスの大聖堂’,‘トレド歴史都市’,‘セゴビア旧市街と水道橋’,‘サンティアゴ・デ・コンポステーラの巡礼路’], ans:0 },
+intermediate:{ q:‘ブルゴス大聖堂に眠る歴史的英雄は？’, opts:[‘エル・シッド（ロドリーゴ・ディアス・デ・ビバル）’,‘イサベル1世’,‘コロンブス’,‘フェルナンド3世’], ans:0 },
+advanced:  { q:‘ブルゴスの大聖堂が世界遺産に登録された年は？’, opts:[‘1984年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘toledo’, name:‘トレド歴史都市’, region:‘world’, type:‘cultural’,
+hint:‘イスラム・キリスト・ユダヤの三文化が共存した「帝都」スペインの世界遺産。’,
+questions:{
+beginner:  { q:‘三文化（イスラム・キリスト・ユダヤ）が共存した「帝都」のスペインの世界遺産は？’, opts:[‘トレド歴史都市’,‘コルドバ歴史地区’,‘セゴビア旧市街と水道橋’,‘ブルゴスの大聖堂’], ans:0 },
+intermediate:{ q:‘トレドが「帝都」と呼ばれる理由は？’, opts:[‘神聖ローマ皇帝カール5世がここを帝国の首都としたため’,‘ローマ帝国の属州首都だったため’,‘西ゴート王国の首都だったため’,‘アラゴン王国の首都だったため’], ans:0 },
+advanced:  { q:‘トレド歴史都市が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘segovia’, name:‘セゴビア旧市街と水道橋’, region:‘world’, type:‘cultural’,
+hint:‘ローマ時代の水道橋と白雪姫の城のモデルともいわれる白亜の城があるスペインの世界遺産。’,
+questions:{
+beginner:  { q:‘ローマ時代の水道橋と白い城（アルカサル）があるスペインの世界遺産は？’, opts:[‘セゴビア旧市街と水道橋’,‘トレド歴史都市’,‘コルドバ歴史地区’,‘ブルゴスの大聖堂’], ans:0 },
+intermediate:{ q:‘セゴビアのローマ水道橋の特徴は？’, opts:[‘接着剤なしに石を積み上げた2層のアーチが2000年以上存続’,‘世界最長のローマ水道橋’,‘最も高いローマ水道橋’,‘ローマ水道橋の中で唯一現役のもの’], ans:0 },
+advanced:  { q:‘セゴビア旧市街と水道橋が世界遺産に登録された年は？’, opts:[‘1985年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘salamanca’, name:‘サラマンカの旧市街’, region:‘world’, type:‘cultural’,
+hint:‘ヨーロッパ最古の大学のひとつがある「スペインのオックスフォード」の世界遺産。’,
+questions:{
+beginner:  { q:‘ヨーロッパ最古レベルの大学がある「スペインのオックスフォード」の世界遺産は？’, opts:[‘サラマンカの旧市街’,‘トレド歴史都市’,‘セゴビア旧市街と水道橋’,‘ブルゴスの大聖堂’], ans:0 },
+intermediate:{ q:‘サラマンカ大学が創立されたのはいつ頃？’, opts:[‘1218年頃’,‘1400年頃’,‘1600年頃’,‘1000年頃’], ans:0 },
+advanced:  { q:‘サラマンカの旧市街が世界遺産に登録された年は？’, opts:[‘1988年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘caceres’, name:‘カセレスの旧市街’, region:‘world’, type:‘cultural’,
+hint:‘ムーア人・キリスト教徒・ユダヤ人の建築が共存する、スペインの中世旧市街の世界遺産。’,
+questions:{
+beginner:  { q:‘ムーア人・キリスト教徒・ユダヤ人の建築が共存するスペインの世界遺産は？’, opts:[‘カセレスの旧市街’,‘トレド歴史都市’,‘サラマンカの旧市街’,‘セゴビア旧市街と水道橋’], ans:0 },
+intermediate:{ q:‘カセレスが「タワーの街」と呼ばれる理由は？’, opts:[‘貴族が権力を誇示するために建てた塔楼が多く残るため’,‘ローマ時代の塔が残るため’,‘軍事的な見張り塔が多いため’,‘教会の鐘楼が多いため’], ans:0 },
+advanced:  { q:‘カセレスの旧市街が世界遺産に登録された年は？’, opts:[‘1986年’,‘1993年’,‘1979年’,‘2000年’], ans:0 },
+}},
+{ id:‘merida’, name:‘メリダの考古遺跡群’, region:‘world’, type:‘cultural’,
+hint:‘ローマ帝国時代のルシタニア属州の首都として繁栄したスペインの世界遺産。’,
+questions:{
+beginner:  { q:‘古代ローマのルシタニア属州首都の遺跡があるスペインの世界遺産は？’, opts:[‘メリダの考古遺跡群’,‘セゴビア旧市街と水道橋’,‘アルル、ローマとロマネスク様式の建造物群’,‘ポン・デュ・ガール（ローマの水道橋）’], ans:0 },
+intermediate:{ q:‘メリダに残るローマ遺跡のうち最も有名なものは？’, opts:[‘ローマ劇場’,‘円形競技場’,‘凱旋門’,‘水道橋’], ans:0 },
+advanced:  { q:‘メリダの考古遺跡群が世界遺産に登録された年は？’, opts:[‘1993年’,‘1987年’,‘1999年’,‘2000年’], ans:0 },
+}},
+];
+
+// ================================================================
+// STATE
+// ================================================================
+let settings = { region:‘all’, type:‘all’, difficulty:‘beginner’, count:10, qtype:‘mix’ };
+let questions = [];
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+let startTime = 0;
+
+// ================================================================
+// TOGGLE GROUPS
+// ================================================================
+document.querySelectorAll(’.toggle-group’).forEach(group => {
+group.querySelectorAll(’.toggle-btn’).forEach(btn => {
+btn.addEventListener(‘click’, () => {
+group.querySelectorAll(’.toggle-btn’).forEach(b => b.classList.remove(‘active’));
+btn.classList.add(‘active’);
+const key = group.id.replace(‘tg-’,’’);
+settings[key] = btn.dataset.val;
+});
+});
+});
+
+// ================================================================
+// UTIL
+// ================================================================
+function shuffle(arr) { return […arr].sort(() => Math.random() - 0.5); }
+
+function showScreen(id) {
+document.querySelectorAll(’.screen’).forEach(s => s.classList.remove(‘active’));
+document.getElementById(‘screen-’ + id).classList.add(‘active’);
+}
+function showStart() { showScreen(‘start’); }
+
+// ================================================================
+// BUILD QUESTIONS
+// ================================================================
+function filterPool() {
+return HERITAGES.filter(h => {
+if (settings.region !== ‘all’ && h.region !== settings.region) return false;
+if (settings.type !== ‘all’ && h.type !== settings.type) return false;
+return true;
+});
+}
+
+function buildQuestions() {
+const pool = filterPool();
+if (pool.length < 4) {
+alert(‘条件に合う遺産が少なすぎます。絞り込みを変えてください。’);
+return false;
+}
+
+const count = parseInt(settings.count);
+const diff = settings.difficulty;
+const qtype = settings.qtype;
+
+const types = [];
+if (qtype === ‘knowledge_to_name’) { types.push(‘knowledge_to_name’); }
+else if (qtype === ‘name_to_knowledge’) { types.push(‘name_to_knowledge’); }
+else { types.push(‘knowledge_to_name’,‘name_to_knowledge’); }
+
+let selected = shuffle(pool);
+while (selected.length < count) selected = […selected, …shuffle(pool)];
+selected = selected.slice(0, count);
+
+questions = selected.map(h => {
+const t = types[Math.floor(Math.random() * types.length)];
+return makeQuestion(h, t, diff, pool);
+});
+return true;
+}
+
+function makeQuestion(h, qType, diff, pool) {
+const wrongs = shuffle(pool.filter(x => x.id !== h.id));
+
+if (qType === ‘knowledge_to_name’) {
+const qd = h.questions[diff];
+const correctOpt = qd.opts[qd.ans];
+const existingWrongs = qd.opts.filter((_,i) => i !== qd.ans);
+// 年号・数値系の問題か判定
+const isYearType = (o) => /\d{3,4}年|世紀|万年前|億年前|年頃|時代|〜/.test(o);
+let wrongOpts;
+if (isYearType(correctOpt)) {
+// 年号問題 → 他の遺産名（地名）は混入させず、同じ問題の選択肢のみ使う
+wrongOpts = shuffle(existingWrongs).slice(0, 3);
+} else {
+// 知識問題 → 既存の不正解 + 他の遺産名を混ぜてOK
+wrongOpts = shuffle([…existingWrongs, …wrongs.slice(0, 2).map(x => x.name)]).slice(0, 3);
+}
+return { type:‘knowledge_to_name’, heritage:h, question:qd.q, options:shuffle([correctOpt,…wrongOpts]), correct:correctOpt };
+}
+// name_to_knowledge
+const correctHint = h.hint;
+const wrongHints = shuffle(wrongs.slice(0,3).map(x => x.hint));
+return { type:‘name_to_knowledge’, heritage:h, question:`「${h.name}」についての正しい説明はどれ？`, options:shuffle([correctHint,…wrongHints]), correct:correctHint };
+}
+
+// ================================================================
+// QUIZ FLOW
+// ================================================================
+function startQuiz() {
+if (!buildQuestions()) return;
+currentIdx = 0; score = 0; startTime = Date.now();
+showScreen(‘quiz’);
+renderQuestion();
+}
+
+function renderQuestion() {
+answered = false;
+const q = questions[currentIdx];
+const total = questions.length;
+
+document.getElementById(‘quiz-counter’).textContent = `${currentIdx+1} / ${total}`;
+document.getElementById(‘quiz-score-display’).textContent = `正解: ${score}`;
+document.getElementById(‘progress-fill’).style.width = `${(currentIdx/total)*100}%`;
+document.getElementById(‘btn-next’).style.display = ‘none’;
+
+const area = document.getElementById(‘question-area’);
+area.innerHTML = ‘’;
+
+const badge = document.createElement(‘div’);
+badge.className = ‘type-badge knowledge-type’;
+badge.textContent = q.type === ‘knowledge_to_name’ ? ‘📖 知識 → 遺産名’ : ‘🏛️ 遺産名 → 知識’;
+area.appendChild(badge);
+
+const qText = document.createElement(‘div’);
+qText.className = ‘question-text’;
+qText.textContent = q.question;
+area.appendChild(qText);
+
+renderTextOpts(area, q);
+}
+
+function renderTextOpts(area, q) {
+const wrap = document.createElement(‘div’);
+wrap.className = ‘options’;
+q.options.forEach((opt, i) => {
+const btn = document.createElement(‘button’);
+btn.className = ‘option-btn’;
+btn.innerHTML = `<span class="option-label">${['A','B','C','D'][i]}</span><span>${opt}</span>`;
+btn.onclick = () => selectText(btn, opt === q.correct, q, wrap);
+wrap.appendChild(btn);
+});
+area.appendChild(wrap);
+}
+
+// ================================================================
+// ANSWER LOGIC
+// ================================================================
+function selectText(btn, isCorrect, q, container) {
+if (answered) return;
+answered = true;
+if (isCorrect) score++;
+
+container.querySelectorAll(’.option-btn’).forEach(b => {
+b.disabled = true;
+const txt = b.querySelector(‘span:last-child’).textContent;
+if (txt === q.correct) b.classList.add(‘correct’);
+});
+if (!isCorrect) btn.classList.add(‘wrong’);
+showFeedback(isCorrect, q);
+document.getElementById(‘btn-next’).style.display = ‘block’;
+}
+
+function showFeedback(isCorrect, q) {
+const area = document.getElementById(‘question-area’);
+const fb = document.createElement(‘div’);
+fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+fb.innerHTML = `<div class="feedback-title">${isCorrect ? '✓ 正解！' : '✗ 不正解'}</div><div class="feedback-body">${q.heritage.hint}</div>`;
+area.appendChild(fb);
+}
+
+function nextQuestion() {
+currentIdx++;
+if (currentIdx >= questions.length) showResult();
+else renderQuestion();
+}
+
+// ================================================================
+// RESULT
+// ================================================================
+function showResult() {
+const elapsed = Math.round((Date.now() - startTime) / 1000);
+const total = questions.length;
+const rate = Math.round(score / total * 100);
+
+document.getElementById(‘result-score’).innerHTML = `${score}<span> / ${total}</span>`;
+document.getElementById(‘stat-correct’).textContent = score;
+document.getElementById(‘stat-wrong’).textContent = total - score;
+document.getElementById(‘stat-rate’).textContent = rate + ‘%’;
+document.getElementById(‘stat-time’).textContent = elapsed + ‘秒’;
+
+let rank, msg;
+if (rate >= 90) { rank = ‘⭐ 世界遺産マスター’; msg = ‘完璧です！’; }
+else if (rate >= 70) { rank = ‘🥇 世界遺産博士’; msg = ‘よく知っていますね！’; }
+else if (rate >= 50) { rank = ‘🥈 世界遺産通’; msg = ‘もう少しで合格！’; }
+else { rank = ‘📚 これから学ぼう’; msg = ‘知識を深めましょう！’; }
+
+document.getElementById(‘result-rank’).textContent = rank;
+document.getElementById(‘result-message’).textContent = msg;
+showScreen(‘result’);
+}
+
+function retryQuiz() {
+if (!buildQuestions()) return;
+currentIdx = 0; score = 0; startTime = Date.now();
+showScreen(‘quiz’);
+renderQuestion();
+}
+</script>
+
+</body>
+</html>
